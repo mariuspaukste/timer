@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Breathing timer</title>
-<meta name="claude:search" content="A breathing timer for a phone. Pick a pattern such as box breathing, 4-7-8 or your own counts, choose how many minutes, and follow a sun that rises over the sea as you breathe in and sets as you breathe out. Plum and rose sunset look, soft chimes, pause and a daily total. A second mode times isometric holds such as planks and wall sits, with sets and rest. Also called a breathwork, paced breathing, plank timer or interval timer app.">
+<meta name="claude:search" content="A breathing timer for a phone. Pick a pattern such as box breathing, 4-7-8 or your own counts, choose how many minutes, and follow a sun that rises over the sea as you breathe in and sets as you breathe out. Plum and rose sunset look, soft chimes, pause and a daily total. A second mode times isometric holds such as planks and wall sits, with sets and rest, and a third stacks different holds of different lengths into one routine. A short guide lists isometric exercises. Also called a breathwork, paced breathing, plank timer or interval timer app.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#43203f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -47,13 +47,17 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #top h1{margin:0;font-size:clamp(32px,9.5vw,44px);line-height:1.05;font-weight:700}
 #top p{margin:6px 0 0;font-size:17px}
 #mode{display:inline-flex;margin-top:12px;background:#ffffff26;border-radius:22px}
-#mode button{padding:0 22px;border-radius:22px;font-weight:600;font-size:16px}
+#mode button{padding:0 20px;border-radius:22px;font-weight:600;font-size:16px}
 #top.run p{font-size:34px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
 #panel{position:fixed;inset:calc(var(--hz) + 50px) 0 0;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(16px,env(safe-area-inset-left,0px));display:flex;justify-content:center}
 #panel>div{width:100%;max-width:440px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
 #pats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #pats button{background:#ffffff1c;border-radius:16px;padding:6px 4px;line-height:1.2;font-weight:600;font-size:16px}
 #pats small{display:block;font-size:14px;font-weight:500;color:#f6d3d3}
+#pats.stack{display:flex;flex:none;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;border-radius:16px}
+#pats.stack button{flex:0 0 118px;min-height:104px;padding:8px;scroll-snap-align:start}
+#pats.stack strong{display:block;font-size:20px;margin:3px 0}
+#mins b{flex:1.6;align-self:center;text-align:center;font-weight:600;font-size:16px}
 #mins{display:flex;background:#ffffff1c;border-radius:16px}
 #mins button{flex:1;border-radius:16px;font-weight:600;font-size:16px}
 [aria-pressed=true]{background:var(--sun)!important;color:var(--plum)}
@@ -71,13 +75,13 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 @media(max-height:700px){#sea i{display:none}}
 @media(max-height:640px){#panel{inset-block-start:calc(var(--hz) + 12px)}#panel>div{gap:7px}.go,.alt{min-height:46px}}
 </style>
-<header id="top"><h1 id="word" aria-live="polite">Breathe</h1><p id="count">Follow the sun: up is in, down is out</p><div id="mode" role="group" aria-label="Timer type"><button data-v="breath">Breathe</button><button data-v="hold">Holds</button></div></header>
+<header id="top"><h1 id="word" aria-live="polite">Breathe</h1><p id="count">Follow the sun: up is in, down is out</p><div id="mode" role="group" aria-label="Timer type"><button data-v="breath">Breathe</button><button data-v="hold">Holds</button><button data-v="stack">Stack</button></div></header>
 <main id="panel">
   <div id="home">
     <div id="pats" role="group" aria-label="Pattern"></div>
     <div id="mins" role="group" aria-label="Session length"></div>
     <button class="go" id="start">Start</button>
-    <div class="foot"><span id="today"></span><button id="sound"></button><button id="info">Tips</button></div>
+    <div class="foot"><span id="today"></span><button id="sound"></button><button id="info">Guide</button></div>
   </div>
   <div id="live" hidden>
     <div id="left"><span id="time"></span><small id="pname"></small></div>
@@ -90,15 +94,23 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 dialog{border:0;border-radius:26px;background:var(--sun);color:var(--plum);width:min(400px,calc(100% - 32px));padding:22px;max-height:88%;overflow:auto}
 dialog::backdrop{background:#26102bb8}
 dialog h2{margin:0 0 10px;font-size:24px;line-height:1.1}
+dialog h3{margin:0 0 6px;font-size:18px}dl{margin:0 0 16px;font-size:16px}dt{font-weight:700}dd{margin:0 0 9px}
 dialog p{margin:0 0 12px;font-size:16px}
+#order{margin-top:8px}#order button{border-radius:14px;background:#43203f1f;font-weight:600;font-size:16px}#order button:disabled{opacity:.4}
+#quick small{display:block;font-size:13px;font-weight:500}
+#quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:8px}
+#quick button{border-radius:14px;background:#43203f1f;font-weight:600;font-size:15px;line-height:1.1}
+#quick [aria-pressed=true]{background:var(--plum)!important;color:#fff}
 .step{display:flex;align-items:center;gap:8px;padding:5px 0;font-weight:600}
-.step span{flex:1}.step output{width:52px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
+.step span{flex:1}.step output{width:68px;white-space:nowrap;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
 .step button{width:48px;border-radius:14px;background:#43203f1f;font-size:24px;line-height:1}
 dialog .go{margin-top:12px;background:var(--plum);color:#fff}
 dialog button:focus-visible{outline-color:var(--rose)}
 </style>
-<dialog id="custom" aria-labelledby="ch"><h2 id="ch"></h2><div id="steps"></div><button class="go" id="cok">Done</button></dialog>
-<dialog id="tips" aria-labelledby="th"><h2 id="th">Tips</h2>
+<dialog id="custom" aria-labelledby="ch"><h2 id="ch"></h2><div id="quick" role="group" aria-label="Hold time"></div><div id="steps"></div><div class="row" id="order"><button id="earlier">Earlier</button><button id="later">Later</button><button id="remove">Remove</button></div><button class="go" id="cok">Done</button></dialog>
+<dialog id="tips" aria-labelledby="th"><h2 id="th">Guide</h2>
+<h3>Isometric exercises</h3><dl id="glist"></dl>
+<h3>Tips</h3>
 <p>Breathe gently through your nose if you can, and let your belly move. You don't need to fill your lungs completely.</p>
 <p>Stop and breathe normally if you feel dizzy or unwell. Don't use it while driving, in a bath or in water. If you're pregnant or have a heart or lung condition, check with a doctor before holding your breath.</p>
 <p>In isometric holds, keep breathing steadily and stop if anything hurts. Holds can raise blood pressure, so if yours is high or you have a heart condition, check with a doctor first.</p>
@@ -112,13 +124,27 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem('breathe.'+k))?
 const NAMES=['Breathe in','Hold','Breathe out','Rest'],LABELS=['Breathe in','Hold','Breathe out','Rest before next'];
 const PATS=[['Box',[4,4,4,4]],['4-7-8',[4,7,8,0]],['Even',[5,0,5,0]],['Long out',[4,0,6,0]],['Triangle',[4,4,4,0]],['Yours',store.get('custom',[4,2,6,0])]];
 const MINS=[1,3,5,10,15];
-// name, form cue, seconds held, seconds of rest, sets, both sides
-const HOLDS=[['Plank','Elbows under shoulders, body straight',30,30,3],['Side plank','Hips high, one side then the other',20,20,2,true],['Wall sit','Back flat, thighs level with the floor',30,45,3],['Hollow hold','Lower back pressed into the floor',20,30,3],['Glute bridge','Squeeze at the top, ribs down',30,30,3],['Dead hang','Firm grip, shoulders active',20,60,3]];
-const savedHolds=store.get('holds',{});
-for(const h of HOLDS)if(savedHolds[h[0]])[h[2],h[3],h[4]]=savedHolds[h[0]];
-const HSET=[['Hold',2,5,300,5,' s'],['Rest',3,5,180,5,' s'],['Sets',4,1,10,1,'']];
-let mode=store.get('mode','breath'),ex=store.get('ex',0);
-if(!HOLDS[ex])ex=0;
+const HOLDS=[30,45,60,90,120,150];
+const hold=store.get('hold',{h:30,r:30,c:3});
+// the exercise list in the Guide: name, how to do it. Add a line to add an exercise.
+const GUIDE=[
+  ['Wall sit','Back flat on the wall, knees over ankles, thighs level with the floor.'],
+  ['Plank','Elbows under shoulders, body in one straight line.'],
+  ['Side plank','Elbow under shoulder, hips high. Do both sides.'],
+  ['Hollow hold','On your back, lower back pressed down, arms and legs raised.'],
+  ['Glute bridge','Feet flat, hips up, squeeze at the top.'],
+  ['Dead hang','Firm grip on a bar, shoulders active, legs relaxed.'],
+  ['Split squat hold','Back knee just off the floor. Do both sides.'],
+  ['Calf raise hold','Stand tall on your toes, near a wall for balance.'],
+];
+const QUICK=[30,60,90,120,150];
+const dur=s=>s>=60&&s%30===0?s/60+' min':s>60?clock(s):s+' s';
+const HSET=[['Hold','h',5,300,5,' s'],['Rest','r',5,180,5,' s'],['Sets','c',1,10,1,'']];
+// a stack: holds of any length in order, each with its own rest after it
+const stack=store.get('stack',{rounds:1,steps:[{h:60,r:30},{h:90,r:30},{h:120,r:30}]});
+const saveStack=()=>store.set('stack',stack);
+let si=0;
+let mode=store.get('mode','breath');
 let pat=store.get('pat',0),min=store.get('min',3),sound=store.get('sound',true);
 if(!PATS[pat])pat=0;
 let run=null,raf=0,lock=null,ac=null;
@@ -126,32 +152,38 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const still=()=>document.body.classList.toggle('still',calm.matches);still();calm.addEventListener('change',still);
 const breath=v=>$('scene').style.setProperty('--b',v.toFixed(4));
 const day=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-const TKEY=()=>mode==='hold'?'heldToday':'today';
+const TKEY=()=>mode!=='breath'?'heldToday':'today';
 const secsToday=()=>{const t=store.get(TKEY(),{});return t.d===day()?t.s:0};
 const sum=a=>a.reduce((x,y)=>x+y,0);
 const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 
 const spec=()=>{
-  if(mode==='hold'){const [name,,hold,rest,sets,sides]=HOLDS[ex];return{type:'hold',name,hold,rest,sets,sides:!!sides}}
+  if(mode==='hold')return{type:'hold',hold:hold.h,rest:hold.r,sets:hold.c};
+  if(mode==='stack')return{type:'stack',rounds:stack.rounds,steps:stack.steps.map(x=>({...x}))};
   return{type:'breath',name:PATS[pat][0],p:[...PATS[pat][1]],m:min};
 };
 function intro(){
-  $('word').textContent=mode==='hold'?HOLDS[ex][0]:'Breathe';
-  $('count').textContent=mode==='hold'?HOLDS[ex][1]:'Follow the sun: up is in, down is out';
+  if(mode==='stack'){const n=stack.steps.length;$('word').textContent='Stack';$('count').textContent=n+(n===1?' hold, ':' holds, ')+clock(sum(parts(spec()).map(x=>x.d)))+' in total';return}
+  $('word').textContent=mode==='hold'?'Hold':'Breathe';
+  $('count').textContent=mode==='hold'?dur(hold.h)+' × '+hold.c+', '+clock(sum(parts(spec()).map(x=>x.d)))+' in total':'Follow the sun: up is in, down is out';
 }
 function home(){
   for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.v===mode);
-  $('pats').setAttribute('aria-label',mode==='hold'?'Exercise':'Pattern');
-  $('mins').setAttribute('aria-label',mode==='hold'?'Hold, rest and sets':'Session length');
-  if(mode==='hold'){
-    $('pats').innerHTML=HOLDS.map(([n,,h,,c],i)=>`<button data-i="${i}" aria-pressed="${i===ex}">${n}<small>${c} × ${h} s</small></button>`).join('');
-    $('mins').innerHTML=HSET.map(([l,k,,,,u])=>`<button data-set="1">${l} ${HOLDS[ex][k]}${u}</button>`).join('');
+  $('pats').setAttribute('aria-label',mode==='hold'?'Hold time':mode==='stack'?'Holds in order':'Pattern');
+  $('mins').setAttribute('aria-label',mode==='hold'?'Hold, rest and sets':mode==='stack'?'Rounds':'Session length');
+  $('pats').className=mode==='stack'?'stack':'';
+  if(mode==='stack'){
+    $('pats').innerHTML=stack.steps.map((x,i)=>`<button data-i="${i}">Hold ${i+1}<strong>${dur(x.h)}</strong><small>${x.r?'then rest '+dur(x.r):'no rest after'}</small></button>`).join('')+(stack.steps.length<12?'<button data-add="1"><strong>+</strong>Add hold</button>':'');
+    $('mins').innerHTML=`<button data-r="-1" aria-label="Fewer rounds">−</button><b>${stack.rounds} ${stack.rounds===1?'round':'rounds'}</b><button data-r="1" aria-label="More rounds">+</button>`;
+  }else if(mode==='hold'){
+    $('pats').innerHTML=HOLDS.map(h=>`<button data-h="${h}" aria-pressed="${h===hold.h}">${dur(h)}</button>`).join('');
+    $('mins').innerHTML=HSET.map(([l,k,,,,u])=>`<button data-set="1">${l} ${u?dur(hold[k]):hold[k]}</button>`).join('');
   }else{
   $('pats').innerHTML=PATS.map(([n,p],i)=>`<button data-i="${i}" aria-pressed="${i===pat}">${n}<small>${n==='4-7-8'?'Wind down':p.filter(Boolean).join(' · ')}</small></button>`).join('');
   $('mins').innerHTML=MINS.map(m=>`<button data-m="${m}" aria-pressed="${m===min}" aria-label="${m} minutes">${m}${m===min?' min':''}</button>`).join('');
   }
   const s=secsToday();
-  $('today').textContent=s<1?'Nothing yet today':s<60?'Today: '+(mode==='hold'?Math.round(s)+' s held':'under 1 min'):'Today: '+Math.floor(s/60)+' min';
+  $('today').textContent=s<1?'Nothing yet today':s<60?'Today: '+(mode!=='breath'?Math.round(s)+' s held':'under 1 min'):'Today: '+Math.floor(s/60)+' min';
   $('sound').textContent=sound?'Sound on':'Sound off';
 }
 function chime(k){
@@ -176,12 +208,20 @@ function at(p,t){
 }
 // a hold session as a list of parts: get ready, hold, rest, hold ...
 function parts(o){
-  const n=o.sets*(o.sides?2:1),out=[];
-  const label=i=>(o.sides?(i%2?'right side':'left side')+', ':'')+'set '+(o.sides?Math.floor(i/2)+1:i+1)+' of '+o.sets;
-  for(let i=0;i<n;i++){
-    out.push({word:i?'Rest':'Get ready',d:i?o.rest:5,sub:'Next: '+label(i),i,tone:3});
-    out.push({word:'Hold',d:o.hold,sub:o.name+', '+label(i),i,tone:4,hold:true});
+  const items=[],out=[];
+  if(o.type==='stack'){
+    for(let c=1;c<=o.rounds;c++)o.steps.forEach((x,k)=>{
+      const what=dur(x.h)+' hold';
+      items.push({h:x.h,r:x.r,next:what,sub:what+' · '+(k+1)+' of '+o.steps.length+(o.rounds>1?', round '+c+' of '+o.rounds:'')});
+    });
+  }else for(let c=1;c<=o.sets;c++){
+    const l='set '+c+' of '+o.sets;items.push({h:o.hold,r:o.rest,next:l,sub:dur(o.hold)+' hold · '+l});
   }
+  items.forEach((x,i)=>{
+    const d=i?items[i-1].r:5;
+    if(d)out.push({word:i?'Rest':'Get ready',d,sub:'Next: '+x.next,i,tone:3});
+    out.push({word:'Hold',d:x.h,sub:x.sub,i,tone:4,hold:true});
+  });
   let t=0;for(const x of out){x.t=t;t+=x.d}
   return out;
 }
@@ -191,12 +231,13 @@ function atHold(ps,t){
 }
 const now=()=>run.parts?atHold(run.parts,run.el):at(run.o.p,run.el);
 function begin(o=spec(),from=0,held=0){
-  const hold=o.type==='hold',ps=hold?parts(o):null;
+  const hold=o.type!=='breath',ps=hold?parts(o):null;
   const total=hold?sum(ps.map(x=>x.d)):Math.max(1,Math.round(o.m*60/sum(o.p)))*sum(o.p);
   run={o,parts:ps,total,held,el:from,last:performance.now(),key:'',left:0,paused:false};
   $('home').hidden=true;$('live').hidden=false;$('mode').hidden=true;$('skip').hidden=!hold;$('top').className='run';
   if(!hold)$('pname').textContent=o.name+', '+o.p.filter(Boolean).join(' · ');
-  $('track').innerHTML=(hold?ps.filter(x=>x.hold).map(()=>1):o.p).map((w,k)=>w?`<span style="flex:${w}"><b data-k="${k}"></b></span>`:'').join('');
+  $('track').innerHTML=(hold?ps.filter(x=>x.hold).map(x=>x.d):o.p).map((w,k)=>w?`<span style="flex:${w}"><b data-k="${k}"></b></span>`:'').join('');
+  $('track').style.gap=$('track').children.length>20?'1px':'';
   $('pause').textContent='Pause';
   awake(true);cancelAnimationFrame(raf);tick();
 }
@@ -209,7 +250,7 @@ function tick(){
   const s=now();
   if(s.key!==run.key){run.key=s.key;run.left=s.left;$('word').textContent=s.word;if(s.sub)$('pname').textContent=s.sub;chime(s.tone)}
   if(s.left!==run.left){run.left=s.left;if(run.parts&&s.left<=3)chime(5)}
-  if($('count').textContent!==String(s.left))$('count').textContent=s.left;
+  const n2=s.left>60?clock(s.left):String(s.left);if($('count').textContent!==n2)$('count').textContent=n2;
   const c=clock(Math.ceil(run.total-run.el));if($('time').textContent!==c)$('time').textContent=c;
   breath(s.b);
   for(const b of $('track').querySelectorAll('b'))b.style.transform=`scaleX(${s.fill(+b.dataset.k)})`;
@@ -231,29 +272,46 @@ function finish(done){
   breath(.45);home();
 }
 // rows for the dialog: label, value, least, most, step, unit
-const rows=()=>mode==='hold'?HSET.map(([l,k,lo,hi,by,u])=>({l:l==='Sets'&&HOLDS[ex][5]?'Sets per side':l,a:HOLDS[ex],k,lo,hi,by,u})):LABELS.map((l,k)=>({l,a:PATS[5][1],k,lo:k%2?0:2,hi:k%2?10:12,by:1,u:' s'}));
+const rows=()=>mode==='stack'?[['Hold','h',5,300],['Rest after','r',0,180]].map(([l,k,lo,hi])=>({l,a:stack.steps[si],k,lo,hi,by:5,u:' s'})):mode==='hold'?HSET.map(([l,k,lo,hi,by,u])=>({l,a:hold,k,lo,hi,by,u})):LABELS.map((l,k)=>({l,a:PATS[5][1],k,lo:k%2?0:2,hi:k%2?10:12,by:1,u:' s'}));
 function steps(){
-  $('ch').textContent=mode==='hold'?HOLDS[ex][0]:'Your pattern';
-  $('steps').innerHTML=rows().map((x,k)=>`<div class="step"><span>${x.l}</span><button data-k="${k}" data-d="-1" aria-label="${x.l}: less">−</button><output>${x.a[x.k]}${x.u}</output><button data-k="${k}" data-d="1" aria-label="${x.l}: more">+</button></div>`).join('');
+  const st=mode==='stack',held=st&&stack.steps[si].h;
+  $('ch').textContent=st?'Hold '+(si+1)+' of '+stack.steps.length:mode==='hold'?'Hold, rest, sets':'Your pattern';
+  $('quick').hidden=$('order').hidden=!st;
+  if(st){
+    $('earlier').disabled=si===0;$('later').disabled=si===stack.steps.length-1;$('remove').disabled=stack.steps.length===1;
+  }
+  $('quick').innerHTML=QUICK.map(q=>`<button data-q="${q}" aria-pressed="${q===held}">${dur(q).replace(' ','<small>')}</small></button>`).join('');
+  $('steps').innerHTML=rows().map((x,k)=>`<div class="step"><span>${x.l}</span><button data-k="${k}" data-d="-1" aria-label="${x.l}: less">−</button><output>${x.u?dur(x.a[x.k]):x.a[x.k]}</output><button data-k="${k}" data-d="1" aria-label="${x.l}: more">+</button></div>`).join('');
 }
 $('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.v;store.set('mode',mode);intro();home()};
 $('pats').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(mode==='hold'){ex=+b.dataset.i;store.set('ex',ex)}else{pat=+b.dataset.i;store.set('pat',pat)}
+  if(mode==='stack'){
+    if(b.dataset.add){stack.steps.push({...stack.steps.at(-1)});si=stack.steps.length-1;saveStack()}else si=+b.dataset.i;
+    const x=$('pats').scrollLeft;intro();home();$('pats').scrollLeft=b.dataset.add?1e5:x;steps();$('custom').showModal();return;
+  }
+  if(mode==='hold'){hold.h=+b.dataset.h;store.set('hold',hold)}else{pat=+b.dataset.i;store.set('pat',pat)}
   intro();home();
   if(mode==='breath'&&pat===5){steps();$('custom').showModal()}
 };
-$('mins').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.set){steps();$('custom').showModal();return}min=+b.dataset.m;store.set('min',min);home()};
+$('mins').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r){const d=b.dataset.r;stack.rounds=Math.min(5,Math.max(1,stack.rounds+ +d));saveStack();const x=$('pats').scrollLeft;intro();home();$('pats').scrollLeft=x;$('mins').querySelector(`[data-r="${d}"]`).focus();return}
+  if(b.dataset.set){steps();$('custom').showModal();return}min=+b.dataset.m;store.set('min',min);home()};
+$('quick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset.q;stack.steps[si].h=+q;saveStack();steps();$('quick').querySelector(`[data-q="${q}"]`).focus()};
 $('steps').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   const {k,d}=b.dataset,x=rows()[k];
   x.a[x.k]=Math.min(x.hi,Math.max(x.lo,x.a[x.k]+d*x.by));
-  if(mode==='hold')store.set('holds',Object.fromEntries(HOLDS.map(h=>[h[0],h.slice(2,5)])));else store.set('custom',PATS[5][1]);
+  if(mode==='stack')saveStack();else if(mode==='hold')store.set('hold',hold);else store.set('custom',PATS[5][1]);
   steps();$('steps').querySelector(`[data-k="${k}"][data-d="${d}"]`).focus();
 };
-$('cok').onclick=()=>{$('custom').close();home()};
-$('custom').onclose=home;
-$('info').onclick=()=>$('tips').showModal();
+const back2=()=>{const x=$('pats').scrollLeft;intro();home();$('pats').scrollLeft=x};
+const move=d=>{const a=stack.steps;[a[si],a[si+d]]=[a[si+d],a[si]];si+=d;saveStack();steps()};
+$('earlier').onclick=()=>move(-1);
+$('later').onclick=()=>move(1);
+$('remove').onclick=()=>{stack.steps.splice(si,1);si=0;saveStack();$('custom').close();back2()};
+$('cok').onclick=()=>{$('custom').close();back2()};
+$('custom').onclose=()=>{if(!run)back2()};
+$('info').onclick=()=>{$('tips').showModal();$('tips').scrollTop=0};
 $('tok').onclick=()=>$('tips').close();
 $('sound').onclick=()=>{sound=!sound;store.set('sound',sound);audio();home();chime(0)};
 $('start').onclick=()=>{audio();begin()};
@@ -261,6 +319,7 @@ $('pause').onclick=()=>pause(!run.paused);
 $('skip').onclick=()=>{if(!run?.parts)return;run.el=now().next;run.last=performance.now();if(run.el>=run.total)finish(true);else if(run.paused)pause(false);else{cancelAnimationFrame(raf);tick()}};
 $('end').onclick=()=>finish(false);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);else if(!run)home()});
+$('glist').innerHTML=GUIDE.map(([n,t])=>`<dt>${n}</dt><dd>${t}</dd>`).join('');
 intro();home();
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>run?{o:run.o,el:run.el,held:run.held}:{});
