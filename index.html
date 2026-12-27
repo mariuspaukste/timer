@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Breathing timer</title>
+<meta name="claude:search" content="A breathing timer for a phone. Pick a pattern such as box breathing, 4-7-8 or your own counts, choose how many minutes, and follow a sun that rises over the sea as you breathe in and sets as you breathe out. Plum and rose sunset look, soft chimes, pause and a daily total. A second mode times isometric holds such as planks and wall sits, with sets and rest. Also called a breathwork, paced breathing, plank timer or interval timer app.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#43203f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Breathe">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--plum:#43203f;--sea:#35183a;--deep:#26102b;--rose:#d65f78;--peach:#ffb394;--sun:#fff1dc;--b:.45;--hz:54%}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:#fff;font:17px/1.4 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#scene{position:fixed;inset:0;overflow:hidden;--d:min(60vw,27vh,300px)}
+#sky{position:absolute;inset:0 0 calc(100% - var(--hz));overflow:hidden;background:linear-gradient(#43203f,#8d3b60 45%,#d65f78 75%,#ffb394)}
+#glow{position:absolute;inset:0;background:radial-gradient(90% 75% at 50% 100%,#ffd9b0,#ffb39400);opacity:calc(var(--b)*.9)}
+#sun{position:absolute;left:50%;bottom:0;width:var(--d);height:var(--d);margin-left:calc(var(--d)/-2);border-radius:50%;background:linear-gradient(#fffaf0,#ffe0b8);transform:translateY(calc(var(--d)*(.5 - var(--b)*.54))) scale(calc(.55 + var(--b)*.45));will-change:transform}
+#sky svg{position:absolute;left:0;bottom:-1px;width:100%;height:24%}
+#sea{position:absolute;inset:var(--hz) 0 0;background:linear-gradient(#a8486c,#5b2850 14%,#35183a 42%,#26102b)}
+#sea i{position:absolute;left:50%;height:3px;border-radius:3px;background:#ffd9b8;transform:translateX(-50%) scaleX(calc(.4 + var(--b)*.6));opacity:calc(.25 + var(--b)*.55)}
+.still #sun{transform:translateY(calc(var(--d)*-.04));opacity:calc(.45 + var(--b)*.55)}
+</style>
+<div id="scene" aria-hidden="true">
+  <div id="sky"><div id="glow"></div><div id="sun"></div>
+    <svg viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 100V52C30 40 48 58 74 66S112 84 140 100Z" fill="#8a3a60"/><path d="M400 100V38C372 28 356 50 330 60S286 86 262 100Z" fill="#8a3a60"/><path d="M0 100V76C24 70 42 84 88 100ZM400 100V70C370 66 352 86 318 100Z" fill="#5b2850"/></svg>
+  </div>
+  <div id="sea"><i style="top:7px;width:210px"></i><i style="top:17px;width:150px"></i><i style="top:29px;width:176px"></i><i style="top:43px;width:92px"></i></div>
+</div>
+
+<style>
+#top{position:fixed;inset:0 0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 20px 0;text-align:center}
+#top h1{margin:0;font-size:clamp(32px,9.5vw,44px);line-height:1.05;font-weight:700}
+#top p{margin:6px 0 0;font-size:17px}
+#mode{display:inline-flex;margin-top:12px;background:#ffffff26;border-radius:22px}
+#mode button{padding:0 22px;border-radius:22px;font-weight:600;font-size:16px}
+#top.run p{font-size:34px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+#panel{position:fixed;inset:calc(var(--hz) + 50px) 0 0;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(16px,env(safe-area-inset-left,0px));display:flex;justify-content:center}
+#panel>div{width:100%;max-width:440px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
+#pats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#pats button{background:#ffffff1c;border-radius:16px;padding:6px 4px;line-height:1.2;font-weight:600;font-size:16px}
+#pats small{display:block;font-size:14px;font-weight:500;color:#f6d3d3}
+#mins{display:flex;background:#ffffff1c;border-radius:16px}
+#mins button{flex:1;border-radius:16px;font-weight:600;font-size:16px}
+[aria-pressed=true]{background:var(--sun)!important;color:var(--plum)}
+#pats [aria-pressed=true] small{color:#7a3a5c}
+.go{background:var(--rose);background:#ffb394;color:#35183a;font-weight:700;font-size:20px;border-radius:28px;min-height:54px;width:100%}
+.row{display:flex;gap:10px}.row button{flex:1}
+.alt{background:#ffffff26;border-radius:28px;font-weight:600;min-height:54px}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:#f6d3d3}
+.foot button{font-weight:600;color:#fff;padding:0 4px}
+#left{text-align:center;font-size:44px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums}
+#left small{display:block;font-size:15px;font-weight:500;color:#f6d3d3;margin-top:4px}
+#track{display:flex;gap:4px;margin:6px 0 10px}
+#track span{height:8px;border-radius:8px;background:#ffffff2b;overflow:hidden}
+#track b{display:block;height:100%;background:var(--sun);transform-origin:left;transform:scaleX(0)}
+@media(max-height:700px){#sea i{display:none}}
+@media(max-height:640px){#panel{inset-block-start:calc(var(--hz) + 12px)}#panel>div{gap:7px}.go,.alt{min-height:46px}}
+</style>
+<header id="top"><h1 id="word" aria-live="polite">Breathe</h1><p id="count">Follow the sun: up is in, down is out</p><div id="mode" role="group" aria-label="Timer type"><button data-v="breath">Breathe</button><button data-v="hold">Holds</button></div></header>
+<main id="panel">
+  <div id="home">
+    <div id="pats" role="group" aria-label="Pattern"></div>
+    <div id="mins" role="group" aria-label="Session length"></div>
+    <button class="go" id="start">Start</button>
+    <div class="foot"><span id="today"></span><button id="sound"></button><button id="info">Tips</button></div>
+  </div>
+  <div id="live" hidden>
+    <div id="left"><span id="time"></span><small id="pname"></small></div>
+    <div id="track" aria-hidden="true"></div>
+    <div class="row"><button class="alt" id="end">End</button><button class="alt" id="skip">Skip</button><button class="go" id="pause">Pause</button></div>
+  </div>
+</main>
+
+<style>
+dialog{border:0;border-radius:26px;background:var(--sun);color:var(--plum);width:min(400px,calc(100% - 32px));padding:22px;max-height:88%;overflow:auto}
+dialog::backdrop{background:#26102bb8}
+dialog h2{margin:0 0 10px;font-size:24px;line-height:1.1}
+dialog p{margin:0 0 12px;font-size:16px}
+.step{display:flex;align-items:center;gap:8px;padding:5px 0;font-weight:600}
+.step span{flex:1}.step output{width:52px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
+.step button{width:48px;border-radius:14px;background:#43203f1f;font-size:24px;line-height:1}
+dialog .go{margin-top:12px;background:var(--plum);color:#fff}
+dialog button:focus-visible{outline-color:var(--rose)}
+</style>
+<dialog id="custom" aria-labelledby="ch"><h2 id="ch"></h2><div id="steps"></div><button class="go" id="cok">Done</button></dialog>
+<dialog id="tips" aria-labelledby="th"><h2 id="th">Tips</h2>
+<p>Breathe gently through your nose if you can, and let your belly move. You don't need to fill your lungs completely.</p>
+<p>Stop and breathe normally if you feel dizzy or unwell. Don't use it while driving, in a bath or in water. If you're pregnant or have a heart or lung condition, check with a doctor before holding your breath.</p>
+<p>In isometric holds, keep breathing steadily and stop if anything hurts. Holds can raise blood pressure, so if yours is high or you have a heart condition, check with a doctor first.</p>
+<p>No chimes? Check that your iPhone isn't in silent mode.</p>
+<button class="go" id="tok">Got it</button></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('breathe.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('breathe.'+k,JSON.stringify(v))}catch{}}};
+const NAMES=['Breathe in','Hold','Breathe out','Rest'],LABELS=['Breathe in','Hold','Breathe out','Rest before next'];
+const PATS=[['Box',[4,4,4,4]],['4-7-8',[4,7,8,0]],['Even',[5,0,5,0]],['Long out',[4,0,6,0]],['Triangle',[4,4,4,0]],['Yours',store.get('custom',[4,2,6,0])]];
+const MINS=[1,3,5,10,15];
+// name, form cue, seconds held, seconds of rest, sets, both sides
+const HOLDS=[['Plank','Elbows under shoulders, body straight',30,30,3],['Side plank','Hips high, one side then the other',20,20,2,true],['Wall sit','Back flat, thighs level with the floor',30,45,3],['Hollow hold','Lower back pressed into the floor',20,30,3],['Glute bridge','Squeeze at the top, ribs down',30,30,3],['Dead hang','Firm grip, shoulders active',20,60,3]];
+const savedHolds=store.get('holds',{});
+for(const h of HOLDS)if(savedHolds[h[0]])[h[2],h[3],h[4]]=savedHolds[h[0]];
+const HSET=[['Hold',2,5,300,5,' s'],['Rest',3,5,180,5,' s'],['Sets',4,1,10,1,'']];
+let mode=store.get('mode','breath'),ex=store.get('ex',0);
+if(!HOLDS[ex])ex=0;
+let pat=store.get('pat',0),min=store.get('min',3),sound=store.get('sound',true);
+if(!PATS[pat])pat=0;
+let run=null,raf=0,lock=null,ac=null;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const still=()=>document.body.classList.toggle('still',calm.matches);still();calm.addEventListener('change',still);
+const breath=v=>$('scene').style.setProperty('--b',v.toFixed(4));
+const day=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const TKEY=()=>mode==='hold'?'heldToday':'today';
+const secsToday=()=>{const t=store.get(TKEY(),{});return t.d===day()?t.s:0};
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+
+const spec=()=>{
+  if(mode==='hold'){const [name,,hold,rest,sets,sides]=HOLDS[ex];return{type:'hold',name,hold,rest,sets,sides:!!sides}}
+  return{type:'breath',name:PATS[pat][0],p:[...PATS[pat][1]],m:min};
+};
+function intro(){
+  $('word').textContent=mode==='hold'?HOLDS[ex][0]:'Breathe';
+  $('count').textContent=mode==='hold'?HOLDS[ex][1]:'Follow the sun: up is in, down is out';
+}
+function home(){
+  for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.v===mode);
+  $('pats').setAttribute('aria-label',mode==='hold'?'Exercise':'Pattern');
+  $('mins').setAttribute('aria-label',mode==='hold'?'Hold, rest and sets':'Session length');
+  if(mode==='hold'){
+    $('pats').innerHTML=HOLDS.map(([n,,h,,c],i)=>`<button data-i="${i}" aria-pressed="${i===ex}">${n}<small>${c} × ${h} s</small></button>`).join('');
+    $('mins').innerHTML=HSET.map(([l,k,,,,u])=>`<button data-set="1">${l} ${HOLDS[ex][k]}${u}</button>`).join('');
+  }else{
+  $('pats').innerHTML=PATS.map(([n,p],i)=>`<button data-i="${i}" aria-pressed="${i===pat}">${n}<small>${n==='4-7-8'?'Wind down':p.filter(Boolean).join(' · ')}</small></button>`).join('');
+  $('mins').innerHTML=MINS.map(m=>`<button data-m="${m}" aria-pressed="${m===min}" aria-label="${m} minutes">${m}${m===min?' min':''}</button>`).join('');
+  }
+  const s=secsToday();
+  $('today').textContent=s<1?'Nothing yet today':s<60?'Today: '+(mode==='hold'?Math.round(s)+' s held':'under 1 min'):'Today: '+Math.floor(s/60)+' min';
+  $('sound').textContent=sound?'Sound on':'Sound off';
+}
+function chime(k){
+  if(!sound||!ac)return;
+  const t=ac.currentTime,f=[392,523.25,293.66,261.63,587.33,440][k];
+  for(const [m,v] of (k===5?[[1,.07]]:[[1,.16],[2,.04]])){
+    const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.5);
+  }
+}
+function audio(){try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}}
+async function awake(on){
+  try{if(on&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null);if(!run||run.paused)lock?.release()}else if(!on)await lock?.release()}catch{}
+}
+// where a breathing session stands after t seconds
+function at(p,t){
+  const c=sum(p);let r=t%c,k=0;
+  while(r>=p[k]){r-=p[k];k++}
+  const f=r/p[k],e=(1-Math.cos(Math.PI*f))/2;
+  return{key:Math.floor(t/c)+'.'+k,word:NAMES[k],tone:k,left:Math.ceil(p[k]-r),b:[e,1,1-e,0][k],fill:i=>i<k?1:i===k?f:0};
+}
+// a hold session as a list of parts: get ready, hold, rest, hold ...
+function parts(o){
+  const n=o.sets*(o.sides?2:1),out=[];
+  const label=i=>(o.sides?(i%2?'right side':'left side')+', ':'')+'set '+(o.sides?Math.floor(i/2)+1:i+1)+' of '+o.sets;
+  for(let i=0;i<n;i++){
+    out.push({word:i?'Rest':'Get ready',d:i?o.rest:5,sub:'Next: '+label(i),i,tone:3});
+    out.push({word:'Hold',d:o.hold,sub:o.name+', '+label(i),i,tone:4,hold:true});
+  }
+  let t=0;for(const x of out){x.t=t;t+=x.d}
+  return out;
+}
+function atHold(ps,t){
+  const j=ps.findLastIndex(x=>t>=x.t),x=ps[j],f=(t-x.t)/x.d;
+  return{key:'h'+j,word:x.word,sub:x.sub,tone:x.tone,hold:x.hold,left:Math.ceil(x.d-(t-x.t)),next:x.t+x.d,b:x.hold?1-f:f,fill:i=>i<x.i?1:i===x.i&&x.hold?f:0};
+}
+const now=()=>run.parts?atHold(run.parts,run.el):at(run.o.p,run.el);
+function begin(o=spec(),from=0,held=0){
+  const hold=o.type==='hold',ps=hold?parts(o):null;
+  const total=hold?sum(ps.map(x=>x.d)):Math.max(1,Math.round(o.m*60/sum(o.p)))*sum(o.p);
+  run={o,parts:ps,total,held,el:from,last:performance.now(),key:'',left:0,paused:false};
+  $('home').hidden=true;$('live').hidden=false;$('mode').hidden=true;$('skip').hidden=!hold;$('top').className='run';
+  if(!hold)$('pname').textContent=o.name+', '+o.p.filter(Boolean).join(' · ');
+  $('track').innerHTML=(hold?ps.filter(x=>x.hold).map(()=>1):o.p).map((w,k)=>w?`<span style="flex:${w}"><b data-k="${k}"></b></span>`:'').join('');
+  $('pause').textContent='Pause';
+  awake(true);cancelAnimationFrame(raf);tick();
+}
+function tick(){
+  if(!run||run.paused)return;
+  const n=performance.now(),dt=(n-run.last)/1000;run.last=n;
+  if(run.parts&&now().hold)run.held+=Math.min(dt,now().next-run.el);
+  run.el+=dt;
+  if(run.el>=run.total)return finish(true);
+  const s=now();
+  if(s.key!==run.key){run.key=s.key;run.left=s.left;$('word').textContent=s.word;if(s.sub)$('pname').textContent=s.sub;chime(s.tone)}
+  if(s.left!==run.left){run.left=s.left;if(run.parts&&s.left<=3)chime(5)}
+  if($('count').textContent!==String(s.left))$('count').textContent=s.left;
+  const c=clock(Math.ceil(run.total-run.el));if($('time').textContent!==c)$('time').textContent=c;
+  breath(s.b);
+  for(const b of $('track').querySelectorAll('b'))b.style.transform=`scaleX(${s.fill(+b.dataset.k)})`;
+  raf=requestAnimationFrame(tick);
+}
+function pause(on){
+  if(!run||run.paused===on)return;
+  run.paused=on;run.last=performance.now();awake(!on);
+  $('pause').textContent=on?'Resume':'Pause';
+  if(on){cancelAnimationFrame(raf);$('word').textContent='Paused'}else{audio();$('word').textContent=now().word;tick()}
+}
+function finish(done){
+  if(!run)return;
+  const hold=!!run.parts,s=hold?run.held:Math.min(run.el,run.total);store.set(TKEY(),{d:day(),s:secsToday()+s});
+  cancelAnimationFrame(raf);run=null;awake(false);if(done)chime(4);
+  $('live').hidden=true;$('home').hidden=false;$('mode').hidden=false;$('top').className='';
+  intro();
+  if(done){$('word').textContent='Well done';$('count').textContent=hold?'You held for '+clock(Math.round(s))+' in total':'You finished '+clock(Math.round(s))+' of breathing'}
+  breath(.45);home();
+}
+// rows for the dialog: label, value, least, most, step, unit
+const rows=()=>mode==='hold'?HSET.map(([l,k,lo,hi,by,u])=>({l:l==='Sets'&&HOLDS[ex][5]?'Sets per side':l,a:HOLDS[ex],k,lo,hi,by,u})):LABELS.map((l,k)=>({l,a:PATS[5][1],k,lo:k%2?0:2,hi:k%2?10:12,by:1,u:' s'}));
+function steps(){
+  $('ch').textContent=mode==='hold'?HOLDS[ex][0]:'Your pattern';
+  $('steps').innerHTML=rows().map((x,k)=>`<div class="step"><span>${x.l}</span><button data-k="${k}" data-d="-1" aria-label="${x.l}: less">−</button><output>${x.a[x.k]}${x.u}</output><button data-k="${k}" data-d="1" aria-label="${x.l}: more">+</button></div>`).join('');
+}
+$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.v;store.set('mode',mode);intro();home()};
+$('pats').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(mode==='hold'){ex=+b.dataset.i;store.set('ex',ex)}else{pat=+b.dataset.i;store.set('pat',pat)}
+  intro();home();
+  if(mode==='breath'&&pat===5){steps();$('custom').showModal()}
+};
+$('mins').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.set){steps();$('custom').showModal();return}min=+b.dataset.m;store.set('min',min);home()};
+$('steps').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const {k,d}=b.dataset,x=rows()[k];
+  x.a[x.k]=Math.min(x.hi,Math.max(x.lo,x.a[x.k]+d*x.by));
+  if(mode==='hold')store.set('holds',Object.fromEntries(HOLDS.map(h=>[h[0],h.slice(2,5)])));else store.set('custom',PATS[5][1]);
+  steps();$('steps').querySelector(`[data-k="${k}"][data-d="${d}"]`).focus();
+};
+$('cok').onclick=()=>{$('custom').close();home()};
+$('custom').onclose=home;
+$('info').onclick=()=>$('tips').showModal();
+$('tok').onclick=()=>$('tips').close();
+$('sound').onclick=()=>{sound=!sound;store.set('sound',sound);audio();home();chime(0)};
+$('start').onclick=()=>{audio();begin()};
+$('pause').onclick=()=>pause(!run.paused);
+$('skip').onclick=()=>{if(!run?.parts)return;run.el=now().next;run.last=performance.now();if(run.el>=run.total)finish(true);else if(run.paused)pause(false);else{cancelAnimationFrame(raf);tick()}};
+$('end').onclick=()=>finish(false);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);else if(!run)home()});
+intro();home();
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>run?{o:run.o,el:run.el,held:run.held}:{});
+const back=d=>{if(d?.o){mode=d.o.type;begin(d.o,d.el,d.held);pause(true)}};
+hot?.ready?hot.ready(back):back(hot?.data);
+try{if(window.top===window)navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch{}
+}
+</script>
+</body>
+</html>
