@@ -1,5 +1,5 @@
 // Keeps the app working offline: network first, saved copy when there is no connection.
-const CACHE = 'breathe-v1';
+const CACHE = 'breathe-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -14,7 +14,8 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(r => {
+  // no-cache: ask the server every time, so updates show on the next open
+  e.respondWith(fetch(e.request.url, { cache: 'no-cache' }).then(r => {
     if (r.ok) {
       const copy = r.clone();
       e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy)));
