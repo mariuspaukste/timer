@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Breathing timer</title>
-<meta name="claude:search" content="A breathing timer for a phone. Pick a pattern such as box breathing, 4-7-8 or your own counts, choose a slow, normal or fast pace and how many minutes, and follow a sun that rises over the sea as you breathe in and sets as you breathe out. Plum and rose sunset look, soft chimes, pause and a daily total. A second mode times isometric holds such as planks and wall sits, with sets and rest, and a third stacks different holds of different lengths into one routine. A short guide lists isometric exercises. Also called a breathwork, paced breathing, plank timer or interval timer app.">
+<meta name="claude:search" content="A breathing timer for a phone. Pick a pattern such as box breathing, 4-7-8, sighing, humming, alternate nostrils or your own counts, see which one suits which situation, choose a slow, normal or fast pace and how many minutes, and follow a sun that rises over the sea as you breathe in and sets as you breathe out. Plum and rose sunset look, soft chimes, pause and a daily total. A second mode times isometric holds such as planks and wall sits, with sets and rest, and a third stacks different holds of different lengths into one routine. A short guide says when to use each breathing pattern and lists isometric exercises. Also called a breathwork, paced breathing, plank timer or interval timer app.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#43203f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -56,6 +56,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #pats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #pats button{background:#ffffff1c;border-radius:16px;padding:6px 4px;line-height:1.2;font-weight:600;font-size:16px}
 #pats small{display:block;font-size:14px;font-weight:500;color:#f6d3d3}
+#pats.breath{grid-template:repeat(2,auto)/none;grid-auto-flow:column;grid-auto-columns:28.5%;flex:none;overflow-x:auto;scrollbar-width:none;border-radius:16px}
 #pats.stack{display:flex;flex:none;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;border-radius:16px}
 #pats.stack button{flex:0 0 118px;min-height:104px;padding:8px;scroll-snap-align:start}
 #pats.stack strong{display:block;font-size:20px;margin:3px 0}
@@ -77,7 +78,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 @media(max-height:700px){#sea i{display:none}}
 @media(max-height:640px){#panel{inset-block-start:calc(var(--hz) + 12px)}#panel>div{gap:7px}.go,.alt{min-height:46px}}
 </style>
-<header id="top"><h1 id="word" aria-live="polite">Breathe</h1><p id="count">Follow the sun: up is in, down is out</p><div id="mode" role="group" aria-label="Timer type"><button data-v="breath">Breathe</button><button data-v="hold">Holds</button><button data-v="stack">Stack</button></div><br><div id="pace" role="group" aria-label="Pace"><button data-p="slow">Slow</button><button data-p="normal">Normal</button><button data-p="fast">Fast</button></div></header>
+<header id="top"><h1 id="word" aria-live="polite">Breathe</h1><p id="count"></p><div id="mode" role="group" aria-label="Timer type"><button data-v="breath">Breathe</button><button data-v="hold">Holds</button><button data-v="stack">Stack</button></div><br><div id="pace" role="group" aria-label="Pace"><button data-p="slow">Slow</button><button data-p="normal">Normal</button><button data-p="fast">Fast</button></div></header>
 <main id="panel">
   <div id="home">
     <div id="pats" role="group" aria-label="Pattern"></div>
@@ -97,6 +98,9 @@ dialog{border:0;border-radius:26px;background:var(--sun);color:var(--plum);width
 dialog::backdrop{background:#26102bb8}
 dialog h2{margin:0 0 10px;font-size:24px;line-height:1.1}
 dialog h3{margin:0 0 6px;font-size:18px}dl{margin:0 0 16px;font-size:16px}dt{font-weight:700}dd{margin:0 0 9px}
+#blist button{display:block;width:100%;text-align:start;background:#43203f14;border-radius:16px;padding:11px 14px;margin-bottom:8px;font-size:16px;line-height:1.35}
+#blist b,#blist span{display:block}#blist span{font-weight:600;color:#8a2f55}
+dialog h3{margin-top:18px}
 dialog p{margin:0 0 12px;font-size:16px}
 #order{margin-top:8px}#order button{border-radius:14px;background:#43203f1f;font-weight:600;font-size:16px}#order button:disabled{opacity:.4}
 #quick small{display:block;font-size:13px;font-weight:500}
@@ -111,9 +115,10 @@ dialog button:focus-visible{outline-color:var(--rose)}
 </style>
 <dialog id="custom" aria-labelledby="ch"><h2 id="ch"></h2><div id="quick" role="group" aria-label="Hold time"></div><div id="steps"></div><div class="row" id="order"><button id="earlier">Earlier</button><button id="later">Later</button><button id="remove">Remove</button></div><button class="go" id="cok">Done</button></dialog>
 <dialog id="tips" aria-labelledby="th"><h2 id="th">Guide</h2>
-<h3>Isometric exercises</h3><dl id="glist"></dl>
+<h3>Which breathing, when</h3><p>Tap one to choose it.</p><div id="blist"></div>
+<h3 id="gh">Isometric exercises</h3><dl id="glist"></dl>
 <h3>Tips</h3>
-<p>Breathe gently through your nose if you can, and let your belly move. You don't need to fill your lungs completely.</p>
+<p>Unless a pattern says otherwise, breathe gently through your nose, and let your belly move. You don't need to fill your lungs completely. These are for relaxing, not a treatment, so get medical help for breathing trouble that is new, severe or doesn't pass.</p>
 <p>Stop and breathe normally if you feel dizzy or unwell. Don't use it while driving, in a bath or in water. If you're pregnant or have a heart or lung condition, check with a doctor before holding your breath.</p>
 <p>In isometric holds, keep breathing steadily and stop if anything hurts. Holds can raise blood pressure, so if yours is high or you have a heart condition, check with a doctor first.</p>
 <p>No chimes? Check that your iPhone isn't in silent mode.</p>
@@ -124,13 +129,28 @@ dialog button:focus-visible{outline-color:var(--rose)}
 const $=i=>document.getElementById(i);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('breathe.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('breathe.'+k,JSON.stringify(v))}catch{}}};
 const NAMES=['Breathe in','Hold','Breathe out','Rest'],LABELS=['Breathe in','Hold','Breathe out','Rest before next'];
-const PATS=[['Box',[4,4,4,4]],['4-7-8',[4,7,8,0]],['Even',[5,0,5,0]],['Long out',[4,0,6,0]],['Triangle',[4,4,4,0]],['Yours',store.get('custom',[4,2,6,0])]];
+ 
+const yours=['Yours',store.get('custom',[4,2,6,0]),'Your own counts','Set each part to what feels comfortable.'];
+// name, counts (in, hold, out, rest), when to use it, how to do it, own words for the parts
+const PATS=[
+  ['Box',[4,4,4,4],'To steady yourself and focus','Before a meeting, an exam or anything tense. The even counts give your mind something to hold on to.'],
+  ['4-7-8',[4,7,8,0],'Winding down for sleep','Lying in bed, for a few rounds. If the long hold is uncomfortable, use Fast or Long out.'],
+  ['Sigh',[3,1,6,0],'When stress hits right now','Breathe in, take a second short sip of air, then let it all go slowly through your mouth. In a 2023 Stanford study, five minutes a day lifted mood more than mindfulness meditation did.',['Breathe in','Sip more','Long sigh out']],
+  ['Even',[5,0,5,0],'A calm daily practice','Six breaths a minute with no holds. An easy one to start with, and good for longer sessions.'],
+  ['Long out',[4,0,6,0],'Calming down during the day','The longer breath out relaxes you, and there is nothing to hold. Easy to do unnoticed at your desk.'],
+  ['Humming',[4,0,8,0],'Quieting a busy mind','Breathe in through your nose, then hum softly with your lips closed for the whole breath out.',['Breathe in',,'Hum out']],
+  ['Nostrils',[4,0,4,0,4,0,4,0],'A reset in a busy day','Alternate nostril breathing: close one nostril with a finger and swap sides after each breath in. Skip it if your nose is blocked.',['In, left',,'Out, right',,'In, right',,'Out, left']],
+  ['Pursed lips',[2,0,4,0],'Out of breath from stairs or effort','In through your nose, then out slowly through pursed lips, as if cooling hot soup.',['In, nose',,'Out, lips']],
+  ['Triangle',[4,4,4,0],'A gentler step towards Box','Like Box without the pause after breathing out, which some people find uncomfortable.'],
+  yours,
+];
+const MINS=[1,3,5,10,15];
+const counts=p=>p.slice(0,4).filter(Boolean).join(' · ');
 // pace scales every count, rounded to whole seconds
 const PACE={slow:1.25,normal:1,fast:.75};
 let pace=store.get('pace','normal');
 if(!PACE[pace])pace='normal';
 const paced=p=>p.map(s=>s?Math.max(1,Math.round(s*PACE[pace])):0);
-const MINS=[1,3,5,10,15];
 const HOLDS=[30,45,60,90,120,150];
 const hold=store.get('hold',{h:30,r:30,c:3});
 // the exercise list in the Guide: name, how to do it. Add a line to add an exercise.
@@ -152,7 +172,9 @@ const stack=store.get('stack',{rounds:1,steps:[{h:60,r:30},{h:90,r:30},{h:120,r:
 const saveStack=()=>store.set('stack',stack);
 let si=0;
 let mode=store.get('mode','breath');
-let pat=store.get('pat',0),min=store.get('min',3),sound=store.get('sound',true);
+// earlier versions saved a position in a shorter list
+const was=['Box','4-7-8','Even','Long out','Triangle','Yours'][store.get('pat',0)];
+let pat=PATS.findIndex(x=>x[0]===store.get('pattern',was)),min=store.get('min',3),sound=store.get('sound',true);
 if(!PATS[pat])pat=0;
 let run=null,raf=0,lock=null,ac=null;
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -167,12 +189,12 @@ const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const spec=()=>{
   if(mode==='hold')return{type:'hold',hold:hold.h,rest:hold.r,sets:hold.c};
   if(mode==='stack')return{type:'stack',rounds:stack.rounds,steps:stack.steps.map(x=>({...x}))};
-  return{type:'breath',name:PATS[pat][0],p:paced(PATS[pat][1]),m:min};
+  return{type:'breath',name:PATS[pat][0],p:paced(PATS[pat][1]),words:PATS[pat][4],m:min};
 };
 function intro(){
   if(mode==='stack'){const n=stack.steps.length;$('word').textContent='Stack';$('count').textContent=n+(n===1?' hold, ':' holds, ')+clock(sum(parts(spec()).map(x=>x.d)))+' in total';return}
   $('word').textContent=mode==='hold'?'Hold':'Breathe';
-  $('count').textContent=mode==='hold'?dur(hold.h)+' × '+hold.c+', '+clock(sum(parts(spec()).map(x=>x.d)))+' in total':'Follow the sun: up is in, down is out';
+  $('count').textContent=mode==='hold'?dur(hold.h)+' × '+hold.c+', '+clock(sum(parts(spec()).map(x=>x.d)))+' in total':PATS[pat][2];
 }
 function home(){
   $('pace').hidden=mode!=='breath';
@@ -180,7 +202,8 @@ function home(){
   for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.v===mode);
   $('pats').setAttribute('aria-label',mode==='hold'?'Hold time':mode==='stack'?'Holds in order':'Pattern');
   $('mins').setAttribute('aria-label',mode==='hold'?'Hold, rest and sets':mode==='stack'?'Rounds':'Session length');
-  $('pats').className=mode==='stack'?'stack':'';
+  $('pats').className=mode==='hold'?'':mode;
+  const at0=$('pats').scrollLeft;
   if(mode==='stack'){
     $('pats').innerHTML=stack.steps.map((x,i)=>`<button data-i="${i}">Hold ${i+1}<strong>${dur(x.h)}</strong><small>${x.r?'then rest '+dur(x.r):'no rest after'}</small></button>`).join('')+(stack.steps.length<12?'<button data-add="1"><strong>+</strong>Add hold</button>':'');
     $('mins').innerHTML=`<button data-r="-1" aria-label="Fewer rounds">−</button><b>${stack.rounds} ${stack.rounds===1?'round':'rounds'}</b><button data-r="1" aria-label="More rounds">+</button>`;
@@ -188,7 +211,11 @@ function home(){
     $('pats').innerHTML=HOLDS.map(h=>`<button data-h="${h}" aria-pressed="${h===hold.h}">${dur(h)}</button>`).join('');
     $('mins').innerHTML=HSET.map(([l,k,,,,u])=>`<button data-set="1">${l} ${u?dur(hold[k]):hold[k]}</button>`).join('');
   }else{
-  $('pats').innerHTML=PATS.map(([n,p],i)=>`<button data-i="${i}" aria-pressed="${i===pat}">${n}<small>${n==='4-7-8'&&pace==='normal'?'Wind down':paced(p).filter(Boolean).join(' · ')}</small></button>`).join('');
+  $('pats').innerHTML=PATS.map(([n,p],i)=>`<button data-i="${i}" aria-pressed="${i===pat}">${n}<small>${n==='4-7-8'&&pace==='normal'?'Wind down':counts(paced(p))}</small></button>`).join('');
+  // keep the place in the row, and the chosen pattern in sight
+  const w=$('pats');w.scrollLeft=at0;
+  const q=w.children[pat].getBoundingClientRect(),v=w.getBoundingClientRect();
+  if(q.left<v.left)w.scrollLeft-=v.left-q.left+30;else if(q.right>v.right)w.scrollLeft+=q.right-v.right+30;
   $('mins').innerHTML=MINS.map(m=>`<button data-m="${m}" aria-pressed="${m===min}" aria-label="${m} minutes">${m}${m===min?' min':''}</button>`).join('');
   }
   const s=secsToday();
@@ -209,11 +236,12 @@ async function awake(on){
   try{if(on&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null);if(!run||run.paused)lock?.release()}else if(!on)await lock?.release()}catch{}
 }
 // where a breathing session stands after t seconds
-function at(p,t){
+function at(o,t){
+  const p=o.p;
   const c=sum(p);let r=t%c,k=0;
   while(r>=p[k]){r-=p[k];k++}
   const f=r/p[k],e=(1-Math.cos(Math.PI*f))/2;
-  return{key:Math.floor(t/c)+'.'+k,word:NAMES[k],tone:k,left:Math.ceil(p[k]-r),b:[e,1,1-e,0][k],fill:i=>i<k?1:i===k?f:0};
+  return{key:Math.floor(t/c)+'.'+k,word:o.words?.[k]||NAMES[k%4],tone:k%4,left:Math.ceil(p[k]-r),b:(o.name==='Sigh'?[e*.8,.8+e*.2,1-e,0]:[e,1,1-e,0])[k%4],fill:i=>i<k?1:i===k?f:0};
 }
 // a hold session as a list of parts: get ready, hold, rest, hold ...
 function parts(o){
@@ -238,13 +266,13 @@ function atHold(ps,t){
   const j=ps.findLastIndex(x=>t>=x.t),x=ps[j],f=(t-x.t)/x.d;
   return{key:'h'+j,word:x.word,sub:x.sub,tone:x.tone,hold:x.hold,left:Math.ceil(x.d-(t-x.t)),next:x.t+x.d,b:x.hold?1-f:f,fill:i=>i<x.i?1:i===x.i&&x.hold?f:0};
 }
-const now=()=>run.parts?atHold(run.parts,run.el):at(run.o.p,run.el);
+const now=()=>run.parts?atHold(run.parts,run.el):at(run.o,run.el);
 function begin(o=spec(),from=0,held=0){
   const hold=o.type!=='breath',ps=hold?parts(o):null;
   const total=hold?sum(ps.map(x=>x.d)):Math.max(1,Math.round(o.m*60/sum(o.p)))*sum(o.p);
   run={o,parts:ps,total,held,el:from,last:performance.now(),key:'',left:0,paused:false};
   $('home').hidden=true;$('live').hidden=false;$('mode').hidden=$('pace').hidden=true;$('skip').hidden=!hold;$('top').className='run';
-  if(!hold)$('pname').textContent=o.name+', '+o.p.filter(Boolean).join(' · ');
+  if(!hold)$('pname').textContent=o.name+', '+counts(o.p);
   $('track').innerHTML=(hold?ps.filter(x=>x.hold).map(x=>x.d):o.p).map((w,k)=>w?`<span style="flex:${w}"><b data-k="${k}"></b></span>`:'').join('');
   $('track').style.gap=$('track').children.length>20?'1px':'';
   $('pause').textContent='Pause';
@@ -281,7 +309,7 @@ function finish(done){
   breath(.45);home();
 }
 // rows for the dialog: label, value, least, most, step, unit
-const rows=()=>mode==='stack'?[['Hold','h',5,300],['Rest after','r',0,180]].map(([l,k,lo,hi])=>({l,a:stack.steps[si],k,lo,hi,by:5,u:' s'})):mode==='hold'?HSET.map(([l,k,lo,hi,by,u])=>({l,a:hold,k,lo,hi,by,u})):LABELS.map((l,k)=>({l,a:PATS[5][1],k,lo:k%2?0:2,hi:k%2?10:12,by:1,u:' s'}));
+const rows=()=>mode==='stack'?[['Hold','h',5,300],['Rest after','r',0,180]].map(([l,k,lo,hi])=>({l,a:stack.steps[si],k,lo,hi,by:5,u:' s'})):mode==='hold'?HSET.map(([l,k,lo,hi,by,u])=>({l,a:hold,k,lo,hi,by,u})):LABELS.map((l,k)=>({l,a:yours[1],k,lo:k%2?0:2,hi:k%2?10:12,by:1,u:' s'}));
 function steps(){
   const st=mode==='stack',held=st&&stack.steps[si].h;
   $('ch').textContent=st?'Hold '+(si+1)+' of '+stack.steps.length:mode==='hold'?'Hold, rest, sets':'Your normal pace';
@@ -300,9 +328,9 @@ $('pats').onclick=e=>{
     if(b.dataset.add){stack.steps.push({...stack.steps.at(-1)});si=stack.steps.length-1;saveStack()}else si=+b.dataset.i;
     const x=$('pats').scrollLeft;intro();home();$('pats').scrollLeft=b.dataset.add?1e5:x;steps();$('custom').showModal();return;
   }
-  if(mode==='hold'){hold.h=+b.dataset.h;store.set('hold',hold)}else{pat=+b.dataset.i;store.set('pat',pat)}
+  if(mode==='hold'){hold.h=+b.dataset.h;store.set('hold',hold)}else{pat=+b.dataset.i;store.set('pattern',PATS[pat][0])}
   intro();home();
-  if(mode==='breath'&&pat===5){steps();$('custom').showModal()}
+  if(mode==='breath'&&PATS[pat]===yours){steps();$('custom').showModal()}
 };
 $('mins').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r){const d=b.dataset.r;stack.rounds=Math.min(5,Math.max(1,stack.rounds+ +d));saveStack();const x=$('pats').scrollLeft;intro();home();$('pats').scrollLeft=x;$('mins').querySelector(`[data-r="${d}"]`).focus();return}
   if(b.dataset.set){steps();$('custom').showModal();return}min=+b.dataset.m;store.set('min',min);home()};
@@ -311,7 +339,7 @@ $('steps').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   const {k,d}=b.dataset,x=rows()[k];
   x.a[x.k]=Math.min(x.hi,Math.max(x.lo,x.a[x.k]+d*x.by));
-  if(mode==='stack')saveStack();else if(mode==='hold')store.set('hold',hold);else store.set('custom',PATS[5][1]);
+  if(mode==='stack')saveStack();else if(mode==='hold')store.set('hold',hold);else store.set('custom',yours[1]);
   steps();$('steps').querySelector(`[data-k="${k}"][data-d="${d}"]`).focus();
 };
 const back2=()=>{const x=$('pats').scrollLeft;intro();home();$('pats').scrollLeft=x};
@@ -321,7 +349,12 @@ $('later').onclick=()=>move(1);
 $('remove').onclick=()=>{stack.steps.splice(si,1);si=0;saveStack();$('custom').close();back2()};
 $('cok').onclick=()=>{$('custom').close();back2()};
 $('custom').onclose=()=>{if(!run)back2()};
-$('info').onclick=()=>{$('tips').showModal();$('tips').scrollTop=0};
+$('info').onclick=()=>{
+  $('blist').innerHTML=PATS.map(([n,p,when,how],i)=>p===yours[1]?'':`<button data-i="${i}"><b>${when}</b><span>${n}, ${counts(p)}</span>${how}</button>`).join('');
+  $('tips').showModal();
+  $('tips').scrollTop=mode==='breath'?0:$('gh').getBoundingClientRect().top-$('tips').getBoundingClientRect().top-16;
+};
+$('blist').onclick=e=>{const b=e.target.closest('button');if(!b)return;pat=+b.dataset.i;store.set('pattern',PATS[pat][0]);mode='breath';store.set('mode',mode);$('tips').close();intro();home()};
 $('tok').onclick=()=>$('tips').close();
 $('sound').onclick=()=>{sound=!sound;store.set('sound',sound);audio();home();chime(0)};
 $('start').onclick=()=>{audio();begin()};
