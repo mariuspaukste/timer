@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Breathing timer</title>
-<meta name="claude:search" content="A breathing timer for a phone. Pick a pattern such as box breathing, 4-7-8, sighing, humming, alternate nostrils, 7-11, ocean breath or your own counts, see which one suits which situation, choose a slow, normal or fast pace and how many minutes, and follow a sun that rises over the sea as you breathe in and sets as you breathe out. Box breathing can show a new photo with each breath instead, of nature, portraits of women or a mix; with a free Unsplash key it fetches new ones by description from a different country each time. Plum and rose sunset look, soft chimes, pause and a daily total. A second mode times isometric holds such as planks and wall sits, with sets and rest, and a third stacks different holds of different lengths into one routine. A short guide says when to use each breathing pattern and lists isometric exercises. Also called a breathwork, paced breathing, plank timer or interval timer app.">
+<meta name="claude:search" content="A breathing timer for a phone. Pick a pattern such as box breathing, 4-7-8, sighing, humming, alternate nostrils, 7-11, ocean breath or your own counts, see which one suits which situation, choose a slow, normal or fast pace and how many minutes, and follow a sun that rises over the sea as you breathe in and sets as you breathe out. Photos can replace the sun: nature, portraits of women or a mix while breathing, and yoga poses during holds; with a free Unsplash key it fetches new ones by description from a different country each time. Plum and rose sunset look, soft chimes, pause and a daily total. A second mode times isometric holds such as planks and wall sits, with sets and rest, and a third stacks different holds of different lengths into one routine. A short guide says when to use each breathing pattern and lists isometric exercises. Also called a breathwork, paced breathing, plank timer or interval timer app.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#43203f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -59,6 +59,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #mode button{padding:0 20px;border-radius:22px;font-weight:600;font-size:16px}
 #pace{display:inline-flex;margin-top:8px}
 #pace button{padding:0 16px;border-radius:22px;font-weight:600;font-size:16px}
+#pace[hidden]+br{display:none}
 #scenes{display:inline-flex;margin-top:6px}
 #scenes button{padding:0 12px;border-radius:22px;font-weight:600;font-size:16px}
 #credit{display:block;text-align:center;font-size:13px;line-height:1.3;color:#f3dfe4;text-decoration:none;min-height:17px}
@@ -138,6 +139,7 @@ dialog button:focus-visible{outline-color:var(--rose)}
 <label for="ukey">Unsplash access key</label><input id="ukey" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste your key">
 <label for="unature">Nature photos of</label><input id="unature" type="text" autocomplete="off">
 <label for="upeople">People photos of</label><input id="upeople" type="text" autocomplete="off">
+<label for="uyoga">Photos during holds of</label><input id="uyoga" type="text" autocomplete="off">
 <label for="uplaces">Countries, in any order</label><textarea id="uplaces" rows="3"></textarea>
 <p id="umsg" role="status"></p>
 <button class="go" id="usave">Save and test</button><button class="plain" id="uclose">Close</button></dialog>
@@ -177,7 +179,7 @@ const PATS=[
   ['Lift',[6,0,4,0],'A gentle lift when you feel flat','The longer breath in is the wakeful half. Sit up tall, and keep it easy rather than forceful.'],
   yours,
 ];
-// Photos for Box breathing. Nature: Wikimedia Commons file, and which part to keep when cropped (0 left, 100 right).
+// Built-in photos. Nature: Wikimedia Commons file, and which part to keep when cropped (0 left, 100 right).
 const PHOTOS={nature:[
   ['Beech and ferns in Gullmarsskogen.jpg',50],['Birks of Aberfeldy (55085667062).jpg',62],['Bruderwald Nebel 286411.jpg',50],
   ['Bruderwald-Herbst-026375.jpg',50],['Cliff Lake, Lassen Volcanic National Park-8179.jpg',35],['Dülmen, Börnste, Waldweg -- 2015 -- 4649.jpg',50],
@@ -194,6 +196,11 @@ const PHOTOS={nature:[
   ['1618559850638-2aed8a8e8cdc','0BScoftQ6to',50],['1600481176431-47ad2ab2745d','OuxJHYeUYpk',55],['1624091844772-554661d10173','5yo65pSHp50',45],
   ['1589553009868-c7b2bb474531','9N3cvZVm6HM',50],['1615561077352-c6440eadf222','KY1QqbRKhuw',25],['1726067438503-9c9c5d3ebe22','RaO4XpNrYA4',85],
   ['1676696976065-1b9af36fcb18','_1bV8Iwq12o',65],['1728226773012-19303e779077','Sb23oFF75mw',90],
+],yoga:[
+  // yoga poses for Holds and Stack. Same shape as people.
+  ['1444011283387-7b0f76371f12','f_NGd35rOsQ',50],['1545389336-cf090694435e','Dqx4XWuXu7w',50],['1562088287-bde35a1ea917','wmZNEGkcsmw',50],
+  ['1583873743670-6d60e445a7e2','7K4t5352YOY',70],['1688885758012-bc05a98ad6ff','bRy0A2TWALk',55],['1608404862898-ca7de5c2eb4a','n5trbdfW7fM',45],
+  ['1556034910-4162343d4637','xEYFlFMpmLI',50],['1606663368493-131f4f97c095','rcSrzEf3NLs',30],['1696299173943-cd022382af2f','jBPn5_4kfO4',55],
 ]};
 const MINS=[1,3,5,10,15];
 const counts=p=>p.slice(0,4).filter(Boolean).join(' · ');
@@ -318,22 +325,22 @@ function parts(o){
 }
 function atHold(ps,t){
   const j=ps.findLastIndex(x=>t>=x.t),x=ps[j],f=(t-x.t)/x.d;
-  return{key:'h'+j,word:x.word,sub:x.sub,tone:x.tone,hold:x.hold,left:Math.ceil(x.d-(t-x.t)),next:x.t+x.d,b:x.hold?1-f:f,fill:i=>i<x.i?1:i===x.i&&x.hold?f:0};
+  return{key:'h'+j,word:x.word,sub:x.sub,tone:x.tone,hold:x.hold,slot:x.hold?'h'+j+'.'+Math.floor((t-x.t)/30):null,left:Math.ceil(x.d-(t-x.t)),next:x.t+x.d,b:x.hold?1-f:f,fill:i=>i<x.i?1:i===x.i&&x.hold?f:0};
 }
 const now=()=>run.parts?atHold(run.parts,run.el):at(run.o,run.el);
-// --- photos, an experiment on Box breathing only
+// --- photos behind the timer
 let scene=store.get('scene',store.get('photos',true)?'nature':'sun');
 if(!['nature','people','mix'].includes(scene))scene='sun';
-let failed=false,ready=null,shown=-1,turn=0;
+let failed=false,ready=null,shown=null,shownAt=0,turn=0;
 const info={},queue={};
 // --- photos fetched by description. The key stays on this device and goes only to Unsplash.
-const WORDS={nature:'beautiful nature landscape',people:'beautiful woman portrait'};
+const WORDS={nature:'beautiful nature landscape',people:'beautiful woman portrait',yoga:'woman yoga pose'};
 const PLACES=['Japan','Brazil','Norway','India','Kenya','Italy','Vietnam','Mexico','Turkey','South Korea','Morocco','Canada','Indonesia','France','Ethiopia','Peru','Thailand','New Zealand'];
-const live=store.get('live',{key:'',nature:WORDS.nature,people:WORDS.people,places:PLACES});
+const live={key:'',...WORDS,places:PLACES,...store.get('live',{})};
 let resting=0,places=[];
 const mixed=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 // people photos: adults only, dressed, and really a woman. Judged by the words that come with the photo.
-const NOT=/\b(girls?|school\w*|child\w*|kids?|bab(y|ies)|toddlers?|teen\w*|minors?|boys?|daughters?|students?|young(er)?|bikinis?|swim\w*|lingerie|underwear|panties|bras?|nud\w+|naked|topless|sexy|erotic|m[ae]n|couples?|statues?|dolls?|mannequins?)\b/i;
+const NOT=/\b(girls?|school\w*|child\w*|kids?|bab(y|ies)|toddlers?|teen\w*|minors?|boys?|daughters?|students?|young(er)?|bikinis?|swim\w*|lingerie|underwear|panties|panty|bras?|brassieres?|nud\w+|naked|topless|sexy|erotic|m[ae]n|couples?|statues?|dolls?|mannequins?)\b/i;
 const WOMAN=/\b(wom[ae]n|lady|ladies|female|bride)\b/i;
 async function search(kind,place){
   const q=(live[kind]||WORDS[kind])+' '+place,id='got.'+kind+'.'+place,old=store.get(id,null);
@@ -343,7 +350,7 @@ async function search(kind,place){
     const p=new URLSearchParams({query:q,page,per_page:30,orientation:'portrait',content_filter:'high'});
     const a=await fetch('https://api.unsplash.com/search/photos?'+p,{headers:{Authorization:'Client-ID '+live.key}});
     if(!a.ok){resting=Date.now()+(a.status===403||a.status===429?36e5:3e5);throw Error(a.status===401?'key':a.status===403||a.status===429?'limit':'other')}
-    return (await a.json()).results.filter(x=>{const t=[x.alt_description,x.description].join(' ');return kind==='nature'||WOMAN.test(t)&&!NOT.test(t)});
+    return (await a.json()).results.filter(x=>{const t=[x.alt_description,x.description].join(' ').replace(/sports bra/gi,'');return kind==='nature'||WOMAN.test(t)&&!NOT.test(t)});
   };
   let got=await ask(1+Math.floor(Math.random()*2));
   if(!got.length)got=await ask(1);
@@ -366,9 +373,11 @@ async function builtin(kind){
   if(!queue[kind]?.length)queue[kind]=mixed(list);
   return{...queue[kind].pop(),kind};
 }
-const boxed=()=>scene!=='sun'&&(run?run.o.name==='Box':mode==='breath'&&PATS[pat][0]==='Box');
+const pics=()=>scene!=='sun';
+// breathing shows portraits, holds show yoga
+const faces=()=>(run?run.o.type:mode)==='breath'?'people':'yoga';
 async function photoInfo(list){
-  if(list===PHOTOS.people)return list.map(([u,id,x])=>({src:'https://images.unsplash.com/photo-'+u+'?auto=format&fit=max&w=1080&q=75',page:'https://unsplash.com/photos/'+id,x,by:'Unsplash',lic:''}));
+  if(list!==PHOTOS.nature)return list.map(([u,id,x])=>({src:'https://images.unsplash.com/photo-'+u+'?auto=format&fit=max&w=1080&q=75',page:'https://unsplash.com/photos/'+id,x,by:'Unsplash',lic:''}));
   // Wikimedia: one request for every address and credit
   const q=new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',prop:'imageinfo',iiprop:'url|extmetadata',iiextmetadatafilter:'Artist|LicenseShortName',iiurlwidth:'1280',titles:list.map(x=>'File:'+x[0]).join('|')});
   const j=await (await fetch('https://commons.wikimedia.org/w/api.php?'+q)).json();
@@ -380,9 +389,9 @@ async function photoInfo(list){
 }
 // load the next random photo ahead of time, so that a breath never waits for one
 function fetchNext(){
-  if(ready||!boxed())return;
-  const from=scene,job=(async()=>{
-    const kind=from==='mix'?['nature','people'][turn++%2]:from;
+  if(ready||!pics())return;
+  const from=scene,who=faces(),job=(async()=>{
+    const kind=from==='mix'?['nature',who][turn++%2]:from==='people'?who:from;
     for(let n=0;n<4;n++){
       let x=null;
       if(live.key&&n<3)try{x=await fresh(kind)}catch{}
@@ -394,24 +403,28 @@ function fetchNext(){
   })();
   ready=job;
   // a job that is no longer the current one belongs to a background that was switched off
-  job.then(x=>{if(ready!==job)return;failed=false;job.photo=x;if(run&&shown<0)nextPhoto(0)}).catch(()=>{if(ready!==job)return;ready=null;failed=true;if(!run)scenes()});
+  job.then(x=>{if(ready!==job)return;failed=false;job.photo=x;if(run&&shown===null)nextPhoto('start')}).catch(()=>{if(ready!==job)return;ready=null;const first=!failed;failed=true;if(first&&!run)offline()});
 }
 function nextPhoto(cycle){
-  if(!boxed()||cycle===shown)return;
+  if(!pics()||cycle===shown)return;
   const x=ready?.photo;if(!x){fetchNext();return}
-  shown=cycle;ready=null;
+  shown=cycle;shownAt=run.el;ready=null;
   const [a,b]=$('photos').querySelectorAll('img'),on=a.classList.contains('on')?b:a,off=on===a?b:a;
   on.src=x.src;on.style.objectPosition=x.x+'% 50%';on.classList.add('on');off.classList.remove('on');
-  document.body.classList.add('pics');document.body.classList.toggle('faces',x.kind==='people');
+  document.body.classList.add('pics');document.body.classList.toggle('faces',x.kind!=='nature');
   $('credit').textContent='Photo: '+x.by+(x.lic?', '+x.lic:'');$('credit').href=x.page;
   fetchNext();
 }
-function hidePhotos(){shown=-1;document.body.classList.remove('pics','faces');$('credit').textContent='';$('credit').removeAttribute('href')}
+function hidePhotos(){shown=null;document.body.classList.remove('pics','faces');$('credit').textContent='';$('credit').removeAttribute('href')}
+// say it once and briefly, so it never hides a total or a well done for long
+function offline(){
+  const was=$('count').textContent,note='Photos need internet, so you get the sun';
+  $('count').textContent=note;setTimeout(()=>{if(!run&&$('count').textContent===note)$('count').textContent=was},4000);
+}
 function scenes(){
-  const box=mode==='breath'&&PATS[pat][0]==='Box';
-  $('scenes').hidden=!!run||!box;
+  $('scenes').hidden=!!run;
+  $('scenes').querySelector('[data-c=people]').textContent=mode==='breath'?'People':'Yoga';
   for(const b of $('scenes').children)if(b.dataset.c)b.setAttribute('aria-pressed',b.dataset.c===scene);
-  if(box&&!run&&failed&&scene!=='sun')$('count').textContent='Photos need internet, so you get the sun';
 }
 function begin(o=spec(),from=0,held=0){
   const hold=o.type!=='breath',ps=hold?parts(o):null;
@@ -422,7 +435,7 @@ function begin(o=spec(),from=0,held=0){
   $('track').innerHTML=(hold?ps.filter(x=>x.hold).map(x=>x.d):o.p).map((w,k)=>w?`<span style="flex:${w}"><b data-k="${k}"></b></span>`:'').join('');
   $('track').style.gap=$('track').children.length>20?'1px':'';
   $('pause').textContent='Pause';
-  hidePhotos();fetchNext();
+  hidePhotos();nextPhoto('start');
   awake(true);cancelAnimationFrame(raf);tick();
 }
 function tick(){
@@ -437,7 +450,9 @@ function tick(){
   const n2=s.left>60?clock(s.left):String(s.left);if($('count').textContent!==n2)$('count').textContent=n2;
   const c=clock(Math.ceil(run.total-run.el));if($('time').textContent!==c)$('time').textContent=c;
   breath(s.b);
-  if(!run.parts&&s.cycle!==shown)nextPhoto(s.cycle);
+  // a new photo as a breath or a hold begins, but never sooner than 12 seconds after the last
+  const slot=run.parts?s.slot:s.cycle;
+  if(slot!=null&&slot!==run.slot){run.slot=slot;if(shown!==null&&run.el-shownAt>=12)nextPhoto(slot)}
   for(const b of $('track').querySelectorAll('b'))b.style.transform=`scaleX(${s.fill(+b.dataset.k)})`;
   raf=requestAnimationFrame(tick);
 }
@@ -471,25 +486,25 @@ function steps(){
 $('pace').onclick=e=>{const b=e.target.closest('button');if(!b)return;pace=b.dataset.p;store.set('pace',pace);intro();home()};
 $('scenes').onclick=e=>{const b=e.target.closest('button');if(!b?.dataset.c||b.dataset.c===scene)return;scene=b.dataset.c;store.set('scene',scene);ready=null;failed=false;intro();home()};
 $('setup').onclick=()=>{
-  $('ukey').value=live.key;$('unature').value=live.nature;$('upeople').value=live.people;$('uplaces').value=live.places.join(', ');
+  $('ukey').value=live.key;$('unature').value=live.nature;$('upeople').value=live.people;$('uyoga').value=live.yoga;$('uplaces').value=live.places.join(', ');
   $('umsg').textContent='';$('photoset').showModal();$('photoset').scrollTop=0;
 };
 $('uclose').onclick=()=>$('photoset').close();
 $('usave').onclick=async()=>{
-  const say=t=>$('umsg').textContent=t,people=$('upeople').value.trim();
-  if(NOT.test(people.replace(/\byoung(er)?\b/gi,'')))return say('Please describe adult, dressed women, for example: '+WORDS.people);
-  Object.assign(live,{key:$('ukey').value.trim(),nature:$('unature').value.trim()||WORDS.nature,people:people||WORDS.people,places:[...new Set($('uplaces').value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean))].slice(0,40)});
+  const say=t=>$('umsg').textContent=t,people=$('upeople').value.trim(),yoga=$('uyoga').value.trim();
+  if(NOT.test((people+' '+yoga).replace(/\byoung(er)?\b/gi,'')))return say('Please describe adult, dressed women, for example: '+WORDS.people);
+  Object.assign(live,{key:$('ukey').value.trim(),nature:$('unature').value.trim()||WORDS.nature,people:people||WORDS.people,yoga:yoga||WORDS.yoga,places:[...new Set($('uplaces').value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean))].slice(0,40)});
   if(!live.places.length)live.places=PLACES;
   store.set('live',live);resting=0;places=[];ready=null;failed=false;
   if(!live.key){say('Saved. Using the built-in photos.');return home()}
   say('Testing…');
   try{
-    const kind=scene==='nature'?'nature':'people',place=live.places[0],n=(await search(kind,place)).length;
+    const kind=scene==='nature'?'nature':faces(),place=live.places[0],n=(await search(kind,place)).length;
     say(n?'It works. Found '+n+' photos for '+place+'.':'The key works, but nothing matched for '+place+'. Try simpler words.');
   }catch(e){say(e.message==='key'?'Unsplash did not accept that key. Copy the Access Key, not the Secret key.':e.message==='limit'?'The hourly limit is used up. Built-in photos fill in until it resets.':'Could not reach Unsplash. Built-in photos fill in for now.')}
   home();
 };
-$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.v;store.set('mode',mode);intro();home()};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.v;store.set('mode',mode);ready=null;$('pats').scrollLeft=0;intro();home()};
 $('pats').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(mode==='stack'){
@@ -522,7 +537,7 @@ $('info').onclick=()=>{
   $('tips').showModal();
   $('tips').scrollTop=mode==='breath'?0:$('gh').getBoundingClientRect().top-$('tips').getBoundingClientRect().top-16;
 };
-$('blist').onclick=e=>{const b=e.target.closest('button');if(!b)return;pat=+b.dataset.i;store.set('pattern',PATS[pat][0]);mode='breath';store.set('mode',mode);$('tips').close();intro();home()};
+$('blist').onclick=e=>{const b=e.target.closest('button');if(!b)return;pat=+b.dataset.i;store.set('pattern',PATS[pat][0]);mode='breath';store.set('mode',mode);ready=null;$('tips').close();intro();home()};
 $('tok').onclick=()=>$('tips').close();
 $('sound').onclick=()=>{sound=!sound;store.set('sound',sound);audio();home();chime(0)};
 $('start').onclick=()=>{audio();begin()};
