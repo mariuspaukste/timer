@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Breathing timer</title>
-<meta name="claude:search" content="A breathing timer for a phone. Pick a pattern such as box breathing, 4-7-8, sighing, humming, alternate nostrils, 7-11, ocean breath or your own counts, see which one suits which situation, choose a slow, normal or fast pace and how many minutes, and follow a sun that rises over the sea as you breathe in and sets as you breathe out. Box breathing can show a new nature photo with each breath instead. Plum and rose sunset look, soft chimes, pause and a daily total. A second mode times isometric holds such as planks and wall sits, with sets and rest, and a third stacks different holds of different lengths into one routine. A short guide says when to use each breathing pattern and lists isometric exercises. Also called a breathwork, paced breathing, plank timer or interval timer app.">
+<meta name="claude:search" content="A breathing timer for a phone. Pick a pattern such as box breathing, 4-7-8, sighing, humming, alternate nostrils, 7-11, ocean breath or your own counts, see which one suits which situation, choose a slow, normal or fast pace and how many minutes, and follow a sun that rises over the sea as you breathe in and sets as you breathe out. Box breathing can show a new photo with each breath instead, of nature or of women in everyday life across Asia. Plum and rose sunset look, soft chimes, pause and a daily total. A second mode times isometric holds such as planks and wall sits, with sets and rest, and a third stacks different holds of different lengths into one routine. A short guide says when to use each breathing pattern and lists isometric exercises. Also called a breathwork, paced breathing, plank timer or interval timer app.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#43203f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -58,7 +58,8 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #mode button{padding:0 20px;border-radius:22px;font-weight:600;font-size:16px}
 #pace{display:inline-flex;margin-top:8px}
 #pace button{padding:0 16px;border-radius:22px;font-weight:600;font-size:16px}
-#nature{margin-top:6px;padding:0 16px;background:#ffffff1f;border-radius:22px;font-weight:600;font-size:15px;color:#ffe3d6}
+#scenes{display:inline-flex;margin-top:6px}
+#scenes button{padding:0 16px;border-radius:22px;font-weight:600;font-size:16px}
 #credit{display:block;text-align:center;font-size:13px;line-height:1.3;color:#f3dfe4;text-decoration:none;min-height:17px}
 .pics #top,.pics #left{text-shadow:0 1px 12px #1a0c1e}
 .pics .alt{background:#1a0c1e99}
@@ -75,7 +76,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #mins b{flex:1.6;align-self:center;text-align:center;font-weight:600;font-size:16px}
 #mins{display:flex;background:#ffffff1c;border-radius:16px}
 #mins button{flex:1;border-radius:16px;font-weight:600;font-size:16px}
-[aria-pressed=true]:not(#nature){background:var(--sun)!important;color:var(--plum)}
+[aria-pressed=true]{background:var(--sun)!important;color:var(--plum)}
 #pats [aria-pressed=true] small{color:#7a3a5c}
 .go{background:var(--rose);background:#ffb394;color:#35183a;font-weight:700;font-size:20px;border-radius:28px;min-height:54px;width:100%}
 .row{display:flex;gap:10px}.row button{flex:1}
@@ -90,7 +91,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 @media(max-height:700px){#sea i{display:none}}
 @media(max-height:640px){#panel{inset-block-start:calc(var(--hz) + 12px)}#panel>div{gap:7px}.go,.alt{min-height:46px}}
 </style>
-<header id="top"><h1 id="word" aria-live="polite">Breathe</h1><p id="count"></p><div id="mode" role="group" aria-label="Timer type"><button data-v="breath">Breathe</button><button data-v="hold">Holds</button><button data-v="stack">Stack</button></div><br><div id="pace" role="group" aria-label="Pace"><button data-p="slow">Slow</button><button data-p="normal">Normal</button><button data-p="fast">Fast</button></div><br><button id="nature"></button></header>
+<header id="top"><h1 id="word" aria-live="polite">Breathe</h1><p id="count"></p><div id="mode" role="group" aria-label="Timer type"><button data-v="breath">Breathe</button><button data-v="hold">Holds</button><button data-v="stack">Stack</button></div><br><div id="pace" role="group" aria-label="Pace"><button data-p="slow">Slow</button><button data-p="normal">Normal</button><button data-p="fast">Fast</button></div><br><div id="scenes" role="group" aria-label="Background"><button data-c="nature">Nature</button><button data-c="people">People</button><button data-c="sun">Sun</button></div></header>
 <main id="panel">
   <div id="home">
     <div id="pats" role="group" aria-label="Pattern"></div>
@@ -164,7 +165,7 @@ const PATS=[
   yours,
 ];
 // Photos for Box breathing: Wikimedia Commons file, and which part to keep when cropped (0 left, 100 right).
-const PHOTOS=[
+const PHOTOS={nature:[
   ['Beech and ferns in Gullmarsskogen.jpg',50],['Birks of Aberfeldy (55085667062).jpg',62],['Bruderwald Nebel 286411.jpg',50],
   ['Bruderwald-Herbst-026375.jpg',50],['Cliff Lake, Lassen Volcanic National Park-8179.jpg',35],['Dülmen, Börnste, Waldweg -- 2015 -- 4649.jpg',50],
   ['Fanal (Madeira, Portugal), Lorbeerwald -- 2025 -- 1532.jpg',76],['Forest road Slavne 2017 G8.jpg',45],['Im Naturwaldreservat Wildacker 15.jpg',58],
@@ -173,7 +174,19 @@ const PHOTOS=[
   ['AchenseeWinter01.JPG',45],['Lençóis de Areia.JPG',50],['Glen Coe Rainbow.jpg',50],['Lac de Montriond 06.jpg',48],
   ['Kuang Si Falls and a turquoise water pool in Luang Prabang province Laos.jpg',45],['Himalayas, Nepal.jpg',25],['Guaratiba morning.jpg',72],
   ['Komargorod pond 2013 G3.jpg',50],['Amanhecer no Hercules --.jpg',60],
-];
+],people:[
+  // women in South, East and Southeast Asia: everyday life, craft and traditional dress. Adults only.
+  ['A Koch woman.jpg',50],['Nepali woman, Ghyaru (crop).jpg',43],['Old Woman of Bhaktapur - Kathmandu.jpg',69],
+  ['Drying the cotton silk fabric.jpg',86],['Traditional Textile Drying Process.jpg',46],['Evening pray (edited).jpg',14],
+  ['Woman harvesting wheat, Raisen district, Madhya Pradesh, India ggia version.jpg',18],
+  ['Four ladies wearing a yukata in front of the North Gate of Kiyomizu-dera temple Kyoto Japan.jpg',50],
+  ['Portrait photograph of a walking woman wearing a red yukata with an oil-paper umbrella, in Gion, Kyoto, Japan.jpg',50],
+  ['Jiuzhaigou Sichuan China Woman-in-traditional-costume-01.jpg',100],['Jiuzhaigou Sichuan China Woman-in-traditional-costume-02.jpg',50],
+  ['2008 Yongsan Fall Festival-01.jpg',60],['An elderly Tibetan women holding a prayer wheel on Lhasa, Barkhor.jpg',36],
+  ['Woman with a conical straw hat planting rice in a paddy field at golden hour in Laos.jpg',45],['Water reflection of a smiling woman planting rice.jpg',50],
+  ['Woman under yoke carrying wicker baskets (2).jpg',53],['The Umbrella Workshop.jpg',50],['Laughing woman.jpg',50],
+  ['20160801 lady with thanaka portrait 6391.jpg',50],['Karen woman in traditional clothes sitting and sewing.jpg',46],['FlowerHmong Vietnam (pixinn.net).jpg',72],
+]};
 const MINS=[1,3,5,10,15];
 const counts=p=>p.slice(0,4).filter(Boolean).join(' · ');
 // pace scales every count, rounded to whole seconds
@@ -248,7 +261,7 @@ function home(){
   if(q.left<v.left)w.scrollLeft-=v.left-q.left+30;else if(q.right>v.right)w.scrollLeft+=q.right-v.right+30;
   $('mins').innerHTML=MINS.map(m=>`<button data-m="${m}" aria-pressed="${m===min}" aria-label="${m} minutes">${m}${m===min?' min':''}</button>`).join('');
   }
-  nature();fetchNext();
+  scenes();fetchNext();
   const s=secsToday();
   $('today').textContent=s<1?'Nothing yet today':s<60?'Today: '+(mode!=='breath'?Math.round(s)+' s held':'under 1 min'):'Today: '+Math.floor(s/60)+' min';
   $('sound').textContent=sound?'Sound on':'Sound off';
@@ -300,31 +313,37 @@ function atHold(ps,t){
   return{key:'h'+j,word:x.word,sub:x.sub,tone:x.tone,hold:x.hold,left:Math.ceil(x.d-(t-x.t)),next:x.t+x.d,b:x.hold?1-f:f,fill:i=>i<x.i?1:i===x.i&&x.hold?f:0};
 }
 const now=()=>run.parts?atHold(run.parts,run.el):at(run.o,run.el);
-// --- nature photos, an experiment on Box breathing only
-let photos=store.get('photos',true),info=null,failed=false,queue=[],ready=null,shown=-1;
-const boxed=()=>photos&&(run?run.o.name==='Box':mode==='breath'&&PATS[pat][0]==='Box');
-async function photoInfo(){ // one request for every address and credit
-  const q=new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',prop:'imageinfo',iiprop:'url|extmetadata',iiextmetadatafilter:'Artist|LicenseShortName',iiurlwidth:'1280',titles:PHOTOS.map(x=>'File:'+x[0]).join('|')});
+// --- photos, an experiment on Box breathing only
+let scene=store.get('scene',store.get('photos',true)?'nature':'sun');
+if(!PHOTOS[scene])scene='sun';
+let info=null,failed=false,queue=[],ready=null,shown=-1;
+const boxed=()=>scene!=='sun'&&(run?run.o.name==='Box':mode==='breath'&&PATS[pat][0]==='Box');
+async function photoInfo(list){ // one request for every address and credit
+  const q=new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',prop:'imageinfo',iiprop:'url|extmetadata',iiextmetadatafilter:'Artist|LicenseShortName',iiurlwidth:'1280',titles:list.map(x=>'File:'+x[0]).join('|')});
   const j=await (await fetch('https://commons.wikimedia.org/w/api.php?'+q)).json();
   const plain=h=>new DOMParser().parseFromString(h||'','text/html').body.textContent.trim().replace(/\s+/g,' ');
   return j.query.pages.filter(p=>p.imageinfo).map(p=>{
     const i=p.imageinfo[0],m=i.extmetadata||{};
-    return{src:i.thumburl,page:i.descriptionurl,x:PHOTOS.find(x=>'File:'+x[0]===p.title)?.[1]??50,by:plain(m.Artist?.value).slice(0,60)||'Wikimedia Commons',lic:plain(m.LicenseShortName?.value)};
+    return{src:i.thumburl,page:i.descriptionurl,x:list.find(x=>'File:'+x[0]===p.title)?.[1]??50,by:plain(m.Artist?.value).slice(0,60)||'Wikimedia Commons',lic:plain(m.LicenseShortName?.value)};
   });
 }
 // load the next random photo ahead of time, so that a breath never waits for one
 function fetchNext(){
   if(ready||!boxed())return;
-  ready=(async()=>{
-    info??=await photoInfo();
+  const job=(async()=>{
+    const from=scene,got=info||await photoInfo(PHOTOS[from]);
+    if(from!==scene)throw 0;
+    info=got;
     for(let n=0;n<4;n++){
       if(!queue.length)queue=info.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
       const x=queue.pop(),im=new Image();im.src=x.src;
-      try{await im.decode();failed=false;return x}catch{}
+      try{await im.decode();return x}catch{}
     }
     throw 0;
   })();
-  ready.then(x=>{ready.photo=x;if(run&&shown<0)nextPhoto(0)}).catch(()=>{ready=null;failed=true;if(!run)nature()});
+  ready=job;
+  // a job that is no longer the current one belongs to a background that was switched off
+  job.then(x=>{if(ready!==job)return;failed=false;job.photo=x;if(run&&shown<0)nextPhoto(0)}).catch(()=>{if(ready!==job)return;ready=null;failed=true;if(!run)scenes()});
 }
 function nextPhoto(cycle){
   if(!boxed()||cycle===shown)return;
@@ -337,16 +356,17 @@ function nextPhoto(cycle){
   fetchNext();
 }
 function hidePhotos(){shown=-1;document.body.classList.remove('pics');$('credit').textContent='';$('credit').removeAttribute('href')}
-function nature(){
-  $('nature').hidden=!!run||mode!=='breath'||PATS[pat][0]!=='Box';
-  $('nature').setAttribute('aria-pressed',photos);
-  $('nature').textContent=!photos?'Nature photos off':failed?'Nature photos need internet':'Nature photos on';
+function scenes(){
+  const box=mode==='breath'&&PATS[pat][0]==='Box';
+  $('scenes').hidden=!!run||!box;
+  for(const b of $('scenes').children)b.setAttribute('aria-pressed',b.dataset.c===scene);
+  if(box&&!run&&failed&&scene!=='sun')$('count').textContent='Photos need internet, so you get the sun';
 }
 function begin(o=spec(),from=0,held=0){
   const hold=o.type!=='breath',ps=hold?parts(o):null;
   const total=hold?sum(ps.map(x=>x.d)):Math.max(1,Math.round(o.m*60/sum(o.p)))*sum(o.p);
   run={o,parts:ps,total,held,el:from,last:performance.now(),key:'',left:0,paused:false};
-  $('home').hidden=true;$('live').hidden=false;$('mode').hidden=$('pace').hidden=$('nature').hidden=true;$('skip').hidden=!hold;$('top').className='run';
+  $('home').hidden=true;$('live').hidden=false;$('mode').hidden=$('pace').hidden=$('scenes').hidden=true;$('skip').hidden=!hold;$('top').className='run';
   if(!hold)$('pname').textContent=o.name+', '+counts(o.p);
   $('track').innerHTML=(hold?ps.filter(x=>x.hold).map(x=>x.d):o.p).map((w,k)=>w?`<span style="flex:${w}"><b data-k="${k}"></b></span>`:'').join('');
   $('track').style.gap=$('track').children.length>20?'1px':'';
@@ -398,7 +418,7 @@ function steps(){
   $('steps').innerHTML=rows().map((x,k)=>`<div class="step"><span>${x.l}</span><button data-k="${k}" data-d="-1" aria-label="${x.l}: less">−</button><output>${x.u?dur(x.a[x.k]):x.a[x.k]}</output><button data-k="${k}" data-d="1" aria-label="${x.l}: more">+</button></div>`).join('');
 }
 $('pace').onclick=e=>{const b=e.target.closest('button');if(!b)return;pace=b.dataset.p;store.set('pace',pace);intro();home()};
-$('nature').onclick=()=>{photos=!photos;store.set('photos',photos);failed=false;home()};
+$('scenes').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.c===scene)return;scene=b.dataset.c;store.set('scene',scene);info=ready=null;queue=[];failed=false;intro();home()};
 $('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.v;store.set('mode',mode);intro();home()};
 $('pats').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
