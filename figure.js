@@ -27,6 +27,13 @@ function limb(a,b,l1,l2,hint){
   return [add(add(a,n,x),side,h),add(a,n,d),side];
 }
 
+// The same, but the joint in between stays above the floor: tip the hint upwards until it does.
+function above(a,b,l1,l2,hint,floor){
+  let r=limb(a,b,l1,l2,hint);const h=unit(hint);
+  for(let i=1;i<=12&&r[0][1]<floor;i++)r=limb(a,b,l1,l2,add(h,[0,i*i*.06,0]));
+  return r;
+}
+
 // From one pose to the next: everything eases across; feet and hands that travel far are lifted.
 function between(a,b,t){
   const e=t=>{t=Math.max(0,Math.min(1,t));return t*t*t*(t*(t*6-15)+10)},m=a.map((v,i)=>v+(b[i]-v)*e(t));
@@ -65,14 +72,14 @@ function body(m,breath,bar){
   stick(h(0,-.0,-.045),h(0,-.04,-.05),.062,.034,HAIR,.02);
   stick(h(0,.092,-.082),h(0,.086,-.092),.042,.04,HAIR,.012);
   for(const [k,w] of [['handL',-1],['handR',1]]){
-    const i=AT[k],a=add(sh,rs,.155*w),[e,p]=limb(a,at(i),.27,.25,at(i+6)),f=unit(at(i+3)),t=unit(cross(f,sub(p,e)));
+    const i=AT[k],a=add(sh,rs,.155*w),[e,p]=above(a,at(i),.27,.25,at(i+6),.03),f=unit(at(i+3)),t=unit(cross(f,sub(p,e)));
     const side=len(cross(f,unit(sub(p,e))))>.25?t:unit(cross(f,rs));
     stick(a,e,.044,.032,SKIN,.03);stick(e,p,.034,.0215,SKIN,.006);
     stick(p,add(p,f,.075),.0205,.024,SKIN,.012);stick(add(p,f,.07),add(p,f,.15),.021,.0105,SKIN,.01);
     stick(add(add(p,f,.02),side,.012),add(add(p,f,.07),side,.04),.011,.0085,SKIN,.012);
   }
   for(const [k,w] of [['footL',-1],['footR',1]]){
-    const i=AT[k],a=add(add(hips,rh,.085*w),up[0],-.02),[e,p,knee]=limb(a,at(i),.43,.43,at(i+6)),f=unit(at(i+3)),shin=unit(sub(p,e));
+    const i=AT[k],a=add(add(hips,rh,.085*w),up[0],-.02),[e,p,knee]=above(a,at(i),.43,.43,at(i+6),.055),f=unit(at(i+3)),shin=unit(sub(p,e));
     const back=unit(add(knee,shin,-dot(knee,shin)));
     stick(a,e,.08,.05,LEGS,.03);stick(e,p,.049,.03,LEGS,.008);
     stick(add(add(e,shin,.09),back,-.017),add(add(e,shin,.2),back,-.012),.04,.034,LEGS,.05);
