@@ -98,9 +98,15 @@ void main(){
     d=1.-i/N;
     p=base+off*(d-focus);
     float h=texture2D(depth,p).r;
-    if(h>=d){ // passed the surface: step back to where the line crossed it
-      float now=h-d,t=last/(last+now+1e-5);
-      p=base+off*(d+(1.-t)/N-focus);
+    if(h>=d){
+      float over=h-d,t=last/(last+over+1e-5);
+      p=base+off*(d+(1.-t)/N-focus); // passed the surface: step back to where the line crossed it
+      if(over>.07&&i>0.){ // ran into the side of something: a gap the photo never saw. Fill it with what lies beside it, mirrored
+        vec2 way=normalize(off+1e-6),e=base+off*(d+1./N-focus)+way*.012;
+        float gap=max(0.,d-texture2D(depth,e).r);
+        p=e+off*gap;
+        if(texture2D(depth,p).r>d-gap+.12)p=e;
+      }
       break;
     }
     last=d-h;
@@ -131,7 +137,7 @@ function draw(now){
   if(!pic)return;
   const s=(now-t0)/1000,goal=still!==null?[+still,0]:want||(matchMedia('(prefers-reduced-motion:reduce)').matches?[0,0]:[Math.sin(s*.8),Math.cos(s*.6)*.45]);
   look=look.map((v,i)=>v+(goal[i]-v)*(still!==null?1:.08));
-  const ia=pic.img.width/pic.img.height,ca=w/h,z=.92,size=ca<ia?[ca/ia*z,z]:[z,ia/ca*z],pull=.07;
+  const ia=pic.img.width/pic.img.height,ca=w/h,z=.92,size=ca<ia?[ca/ia*z,z]:[z,ia/ca*z],pull=.06;
   const x=Math.min(1-size[0]/2-.02,Math.max(size[0]/2+.02,pic.x));
   gl.uniform2f(un.size,...size);gl.uniform2f(un.mid,x,.5);gl.uniform2f(un.off,look[0]*pull/ia,look[1]*pull);gl.uniform1f(un.map,showMap?1:0);
   gl.drawArrays(gl.TRIANGLES,0,3);
