@@ -64,7 +64,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #pace button{padding:0 16px;border-radius:22px;font-weight:600;font-size:16px}
 #pace[hidden]+br{display:none}
 #scenes{display:inline-flex;margin-top:6px}
-#scenes button{padding:0 12px;border-radius:22px;font-weight:600;font-size:16px}
+#scenes button{padding:0 min(12px,2vw);border-radius:22px;font-weight:600;font-size:min(16px,4.3vw);min-width:44px}
 #credit{display:block;text-align:center;font-size:13px;line-height:1.3;color:#f3dfe4;text-decoration:none;min-height:17px}
 .pics #top,.pics #left{text-shadow:0 1px 12px #1a0c1e}
 .pics .alt{background:#1a0c1e99}
@@ -98,7 +98,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 @media(max-height:700px){#sea i{display:none}}
 @media(max-height:640px){#panel{inset-block-start:calc(var(--hz) + 12px)}#panel>div{gap:7px}.go,.alt{min-height:46px}}
 </style>
-<header id="top"><h1 id="word" aria-live="polite">Breathe</h1><p id="count"></p><div id="mode" role="group" aria-label="Timer type"><button data-v="breath">Breathe</button><button data-v="hold">Holds</button><button data-v="stack">Stack</button></div><br><div id="pace" role="group" aria-label="Pace"><button data-p="slow">Slow</button><button data-p="normal">Normal</button><button data-p="fast">Fast</button></div><br><div id="scenes" role="group" aria-label="Background"><button data-c="3d">3D</button><button data-c="nature">Nature</button><button data-c="people">People</button><button data-c="mix">Mix</button><button data-c="sun">Sun</button><button id="setup">Edit</button></div></header>
+<header id="top"><h1 id="word" aria-live="polite">Breathe</h1><p id="count"></p><div id="mode" role="group" aria-label="Timer type"><button data-v="breath">Breathe</button><button data-v="hold">Holds</button><button data-v="stack">Stack</button></div><br><div id="pace" role="group" aria-label="Pace"><button data-p="slow">Slow</button><button data-p="normal">Normal</button><button data-p="fast">Fast</button></div><br><div id="scenes" role="group" aria-label="Background"><button data-c="3d">3D</button><button data-c="nature">Nature</button><button data-c="people">People</button><button data-c="yoga">Yoga</button><button data-c="mix">Mix</button><button data-c="sun">Sun</button><button id="setup">Edit</button></div></header>
 <main id="panel">
   <div id="home">
     <div id="pats" role="group" aria-label="Pattern"></div>
@@ -173,7 +173,7 @@ dialog button:focus-visible{outline-color:var(--rose)}
 <label for="ukey">Unsplash access key</label><input id="ukey" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste your key">
 <label for="unature">Nature photos of</label><input id="unature" type="text" autocomplete="off">
 <label for="upeople">People photos of</label><input id="upeople" type="text" autocomplete="off">
-<label for="uyoga">Photos during holds of</label><input id="uyoga" type="text" autocomplete="off">
+<label for="uyoga">Yoga photos of</label><input id="uyoga" type="text" autocomplete="off">
 <label for="uplaces">Countries, in any order</label><textarea id="uplaces" rows="3"></textarea>
 <p id="umsg" role="status"></p>
 <button class="go" id="usave">Save and test</button><button class="plain" id="uclose">Close</button></dialog>
@@ -360,7 +360,7 @@ function atHold(ps,t){
 const now=()=>run.parts?atHold(run.parts,run.el):at(run.o,run.el);
 // --- photos behind the timer
 let scene=store.get('scene',store.get('photos',true)?'nature':'sun');
-if(!['nature','people','mix'].includes(scene))scene='sun';
+if(!['nature','people','yoga','mix'].includes(scene))scene='sun';
 let failed=false,ready=null,shown=null,shownAt=0,turn=0;
 const info={},queue={};
 // --- photos fetched by description. The key stays on this device and goes only to Unsplash.
@@ -415,8 +415,8 @@ async function show3d(p,first){
   const [list,o]=!p.hold&&f.m.demo(p.ex,p.side)||f.m.hold(p.ex,p.side);
   f.s.play(list,{...o,keep:!first,at:p.hold?1:0});document.body.classList.add('solid');
 }
-// breathing shows portraits, holds show yoga
-const faces=()=>(run?run.o.type:mode)==='breath'?'people':'yoga';
+// which women: portraits while breathing, yoga during holds, or yoga everywhere when that is chosen
+const faces=()=>(run?run.o.type:mode)==='breath'&&scene!=='yoga'?'people':'yoga';
 async function photoInfo(list){
   if(list!==PHOTOS.nature)return list.map(([u,id,x])=>({src:'https://images.unsplash.com/photo-'+u+'?auto=format&fit=max&w=1080&q=75',page:'https://unsplash.com/photos/'+id,x,by:'Unsplash',lic:''}));
   // Wikimedia: one request for every address and credit
@@ -465,8 +465,9 @@ function offline(){
 function scenes(){
   $('scenes').hidden=!!run;
   $('scenes').querySelector('[data-c="3d"]').hidden=!has3d();
-  $('scenes').querySelector('[data-c=people]').textContent=mode==='breath'?'People':'Yoga';
-  for(const b of $('scenes').children)if(b.dataset.c)b.setAttribute('aria-pressed',solid()?b.dataset.c==='3d':b.dataset.c===scene);
+  $('scenes').querySelector('[data-c=people]').hidden=mode!=='breath';
+  const on=solid()?'3d':scene==='people'&&mode!=='breath'?'yoga':scene; // portraits are for breathing only
+  for(const b of $('scenes').children)if(b.dataset.c)b.setAttribute('aria-pressed',b.dataset.c===on);
 }
 function begin(o=spec(),from=0,held=0){
   const hold=o.type!=='breath',ps=hold?parts(o):null;
