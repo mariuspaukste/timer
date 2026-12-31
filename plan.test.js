@@ -1,5 +1,5 @@
 // Run with: node plan.test.js
-const assert=require('assert'),{EXERCISES,relevel,makeStack,roundTime}=require('./plan.js');
+const assert=require('assert'),{EXERCISES,relevel,makeStack,roundTime,fits,exercises}=require('./plan.js');
 const want={mins:10,focus:'all',gear:{wall:true,bar:false},level:4},many=(w,t,l,n=400)=>Array.from({length:n},()=>makeStack({...want,...w},t,l));
 const count=(list,name)=>list.filter(s=>s.names.includes(name)).length;
 // length is close to what was asked, whenever the pool is big enough
@@ -22,4 +22,11 @@ let a=makeStack(want).steps,b=a;for(let l=4;l<10;l++){const c=relevel(b,l,l+1);c
 for(let l=10;l>4;l--)b=relevel(b,l,l-1);assert.deepEqual(b.map(x=>x.h),a.map(x=>x.h));
 // a stack made by hand, without exercises, can be changed too
 assert.deepEqual(relevel([{h:60,r:30}],4,5).map(x=>x.h),[65]);
+// a chosen number of exercises is kept, whatever the length; both sides count as one
+for(const count of [2,5,10])for(const mins of [5,20])for(const s of many({count,mins},{},[],100)){assert.equal(new Set(s.names).size,count);assert.equal(exercises(s.steps),count);assert(s.rounds>=1)}
+// more rounds fill the time when few exercises are asked for
+for(const s of many({count:3,mins:15},{},[],100)){const m=s.rounds*roundTime(s.steps)/60;assert(m>10&&m<20,m)}
+// fewer fit than asked for: use them all, and say so beforehand
+const few={...want,focus:'core',count:10};assert.equal(makeStack(few).names.length,4);assert.match(fits(few,{}),/Only 4/);
+assert.match(fits({...want,mins:5,count:10},{}),/about 1\d min/);assert.equal(fits({...want,count:5},{}),'');assert.equal(fits(want,{}),'');
 console.log('all fine');

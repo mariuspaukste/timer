@@ -32,17 +32,29 @@ function relevel(steps,from,to){
 }
 const roundTime=steps=>steps.reduce((t,x)=>t+x.h+x.r,0);
 
-// want: {mins, focus: 'all'|'core'|'legs'|'upper', gear: {wall,bar}, level}
+// want: {mins, focus: 'all'|'core'|'legs'|'upper', gear: {wall,bar}, level, count}
+// count: how many exercises to use, or 0 to let the length decide. Rounds then fill the time.
 // taste: {name: 1 liked, -1 disliked}. Liked ones come up three times as often, disliked ones never.
 // last: names in the stack before, which come up less so that the next one differs.
+const poolFor=({focus,gear},taste)=>EXERCISES.filter(x=>(focus==='all'||x.area===focus)&&(!x.gear||gear[x.gear])&&taste[x.name]!==-1);
+// how many exercises a stack has; the two sides of one count once
+const exercises=steps=>steps.filter(x=>x.side!==2).length;
+// a word of warning when the number of exercises cannot go with the other choices
+function fits(want,taste){
+  const n=want.count||0,pool=poolFor(want,taste);if(!n||!pool.length)return '';
+  if(pool.length<n)return `Only ${pool.length} fit your choices, so it will use ${pool.length===1?'that one':'those'}.`;
+  const one=x=>x.both?2*tidy(x.base*power(want.level))+10+restAt(want.level):tidy(x.base*power(want.level))+restAt(want.level);
+  const mins=Math.round(n*pool.reduce((t,x)=>t+one(x),0)/pool.length/60);
+  return mins>want.mins*1.25?`${n} exercises take about ${mins} min.`:'';
+}
 function makeStack(want,taste={},last=[],random=Math.random){
-  const {mins,focus,gear,level}=want;
-  const pool=EXERCISES.filter(x=>(focus==='all'||x.area===focus)&&(!x.gear||gear[x.gear])&&taste[x.name]!==-1);
+  const {mins,level,count=0}=want;
+  const pool=poolFor(want,taste);
   if(!pool.length)return null;
   const weight=x=>(taste[x.name]===1?3:1)*(last.includes(x.name)?.35:1)*(level<=3&&x.hard===3?.15:level>=7&&x.hard===1?.4:1);
   const target=mins*60,rounds=mins<=5?1:mins<=10?2:3,steps=[],used=[];
   let left=[...pool],area='';
-  while(left.length&&steps.length<12&&(roundTime(steps)<target/rounds-20)){
+  while(left.length&&(count?used.length<count:steps.length<12&&roundTime(steps)<target/rounds-20)){
     // change area from one exercise to the next where that is possible
     const other=left.filter(x=>x.area!==area),from=other.length?other:left;
     let r=random()*from.reduce((t,x)=>t+weight(x),0),x=from.at(-1);
@@ -54,4 +66,4 @@ function makeStack(want,taste={},last=[],random=Math.random){
   return{rounds:Math.max(1,Math.min(5,Math.round(target/roundTime(steps)))),steps,names:used};
 }
 const stepName=x=>x.ex?x.ex+(x.side===1?', one side':x.side===2?', other side':''):'';
-if(typeof module!=='undefined')module.exports={EXERCISES,byName,power,tidy,relevel,makeStack,roundTime,restAt};
+if(typeof module!=='undefined')module.exports={EXERCISES,byName,power,tidy,relevel,makeStack,roundTime,restAt,fits,exercises};
