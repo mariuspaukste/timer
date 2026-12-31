@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Breathing timer</title>
-<meta name="claude:search" content="A breathing timer for a phone. Pick a pattern such as box breathing, 4-7-8, sighing, humming, alternate nostrils or your own counts, see which one suits which situation, choose a slow, normal or fast pace and how many minutes, and follow a sun that rises over the sea as you breathe in and sets as you breathe out. Plum and rose sunset look, soft chimes, pause and a daily total. A second mode times isometric holds such as planks and wall sits, with sets and rest, and a third stacks different holds of different lengths into one routine. A short guide says when to use each breathing pattern and lists isometric exercises. Also called a breathwork, paced breathing, plank timer or interval timer app.">
+<meta name="claude:search" content="A breathing timer for a phone. Pick a pattern such as box breathing, 4-7-8, sighing, humming, alternate nostrils, 7-11, ocean breath or your own counts, see which one suits which situation, choose a slow, normal or fast pace and how many minutes, and follow a sun that rises over the sea as you breathe in and sets as you breathe out. Box breathing can show a new nature photo with each breath instead. Plum and rose sunset look, soft chimes, pause and a daily total. A second mode times isometric holds such as planks and wall sits, with sets and rest, and a third stacks different holds of different lengths into one routine. A short guide says when to use each breathing pattern and lists isometric exercises. Also called a breathwork, paced breathing, plank timer or interval timer app.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#43203f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -34,12 +34,20 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #sea{position:absolute;inset:var(--hz) 0 0;background:linear-gradient(#a8486c,#5b2850 14%,#35183a 42%,#26102b)}
 #sea i{position:absolute;left:50%;height:3px;border-radius:3px;background:#ffd9b8;transform:translateX(-50%) scaleX(calc(.4 + var(--b)*.6));opacity:calc(.25 + var(--b)*.55)}
 .still #sun{transform:translateY(calc(var(--d)*-.04));opacity:calc(.45 + var(--b)*.55)}
+#photos{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}
+.pics #photos{opacity:1}
+#photos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s;transform:scale(calc(1.01 + var(--b)*.09));will-change:transform,opacity}
+#photos img.on{opacity:1}
+#photos::after{content:"";position:absolute;inset:0;background:linear-gradient(#1a0c1ecc,#1a0c1e59 24%,#1a0c1e00 38%,#1a0c1e00 52%,#1a0c1eb3 74%,#1a0c1ee6)}
+#ring{position:absolute;z-index:1;left:50%;top:44%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;border:4px solid #fff;background:#ffffff2e;transform:scale(calc(.4 + var(--b)*.6))}
+.still #photos img{transform:none}.still #ring{transform:none;opacity:calc(.35 + var(--b)*.65)}
 </style>
 <div id="scene" aria-hidden="true">
   <div id="sky"><div id="glow"></div><div id="sun"></div>
     <svg viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 100V52C30 40 48 58 74 66S112 84 140 100Z" fill="#8a3a60"/><path d="M400 100V38C372 28 356 50 330 60S286 86 262 100Z" fill="#8a3a60"/><path d="M0 100V76C24 70 42 84 88 100ZM400 100V70C370 66 352 86 318 100Z" fill="#5b2850"/></svg>
   </div>
   <div id="sea"><i style="top:7px;width:210px"></i><i style="top:17px;width:150px"></i><i style="top:29px;width:176px"></i><i style="top:43px;width:92px"></i></div>
+  <div id="photos"><img alt=""><img alt=""><div id="ring"></div></div>
 </div>
 
 <style>
@@ -50,6 +58,10 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #mode button{padding:0 20px;border-radius:22px;font-weight:600;font-size:16px}
 #pace{display:inline-flex;margin-top:8px}
 #pace button{padding:0 16px;border-radius:22px;font-weight:600;font-size:16px}
+#nature{margin-top:6px;padding:0 16px;background:#ffffff1f;border-radius:22px;font-weight:600;font-size:15px;color:#ffe3d6}
+#credit{display:block;text-align:center;font-size:13px;line-height:1.3;color:#f3dfe4;text-decoration:none;min-height:17px}
+.pics #top,.pics #left{text-shadow:0 1px 12px #1a0c1e}
+.pics .alt{background:#1a0c1e99}
 #top.run p{font-size:34px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
 #panel{position:fixed;inset:calc(var(--hz) + 50px) 0 0;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(16px,env(safe-area-inset-left,0px));display:flex;justify-content:center}
 #panel>div{width:100%;max-width:440px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
@@ -63,7 +75,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #mins b{flex:1.6;align-self:center;text-align:center;font-weight:600;font-size:16px}
 #mins{display:flex;background:#ffffff1c;border-radius:16px}
 #mins button{flex:1;border-radius:16px;font-weight:600;font-size:16px}
-[aria-pressed=true]{background:var(--sun)!important;color:var(--plum)}
+[aria-pressed=true]:not(#nature){background:var(--sun)!important;color:var(--plum)}
 #pats [aria-pressed=true] small{color:#7a3a5c}
 .go{background:var(--rose);background:#ffb394;color:#35183a;font-weight:700;font-size:20px;border-radius:28px;min-height:54px;width:100%}
 .row{display:flex;gap:10px}.row button{flex:1}
@@ -78,7 +90,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 @media(max-height:700px){#sea i{display:none}}
 @media(max-height:640px){#panel{inset-block-start:calc(var(--hz) + 12px)}#panel>div{gap:7px}.go,.alt{min-height:46px}}
 </style>
-<header id="top"><h1 id="word" aria-live="polite">Breathe</h1><p id="count"></p><div id="mode" role="group" aria-label="Timer type"><button data-v="breath">Breathe</button><button data-v="hold">Holds</button><button data-v="stack">Stack</button></div><br><div id="pace" role="group" aria-label="Pace"><button data-p="slow">Slow</button><button data-p="normal">Normal</button><button data-p="fast">Fast</button></div></header>
+<header id="top"><h1 id="word" aria-live="polite">Breathe</h1><p id="count"></p><div id="mode" role="group" aria-label="Timer type"><button data-v="breath">Breathe</button><button data-v="hold">Holds</button><button data-v="stack">Stack</button></div><br><div id="pace" role="group" aria-label="Pace"><button data-p="slow">Slow</button><button data-p="normal">Normal</button><button data-p="fast">Fast</button></div><br><button id="nature"></button></header>
 <main id="panel">
   <div id="home">
     <div id="pats" role="group" aria-label="Pattern"></div>
@@ -90,6 +102,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
     <div id="left"><span id="time"></span><small id="pname"></small></div>
     <div id="track" aria-hidden="true"></div>
     <div class="row"><button class="alt" id="end">End</button><button class="alt" id="skip">Skip</button><button class="go" id="pause">Pause</button></div>
+    <a id="credit" target="_blank" rel="noopener"></a>
   </div>
 </main>
 
@@ -135,14 +148,31 @@ const yours=['Yours',store.get('custom',[4,2,6,0]),'Your own counts','Set each p
 const PATS=[
   ['Box',[4,4,4,4],'To steady yourself and focus','Before a meeting, an exam or anything tense. The even counts give your mind something to hold on to.'],
   ['4-7-8',[4,7,8,0],'Winding down for sleep','Lying in bed, for a few rounds. If the long hold is uncomfortable, use Fast or Long out.'],
-  ['Sigh',[3,1,6,0],'When stress hits right now','Breathe in, take a second short sip of air, then let it all go slowly through your mouth. In a 2023 Stanford study, five minutes a day lifted mood more than mindfulness meditation did.',['Breathe in','Sip more','Long sigh out']],
+  ['Sigh',[3,1,6,0],'When stress hits right now','Breathe in, take a second short sip of air, then let it all go slowly through your mouth. In a 2023 Stanford study, five minutes a day lifted mood more than mindfulness meditation did.',['Breathe in','Sip more','Long sigh out'],[.8,1,0,0]],
   ['Even',[5,0,5,0],'A calm daily practice','Six breaths a minute with no holds. An easy one to start with, and good for longer sessions.'],
   ['Long out',[4,0,6,0],'Calming down during the day','The longer breath out relaxes you, and there is nothing to hold. Easy to do unnoticed at your desk.'],
   ['Humming',[4,0,8,0],'Quieting a busy mind','Breathe in through your nose, then hum softly with your lips closed for the whole breath out.',['Breathe in',,'Hum out']],
   ['Nostrils',[4,0,4,0,4,0,4,0],'A reset in a busy day','Alternate nostril breathing: close one nostril with a finger and swap sides after each breath in. Skip it if your nose is blocked.',['In, left',,'Out, right',,'In, right',,'Out, left']],
   ['Pursed lips',[2,0,4,0],'Out of breath from stairs or effort','In through your nose, then out slowly through pursed lips, as if cooling hot soup.',['In, nose',,'Out, lips']],
   ['Triangle',[4,4,4,0],'A gentler step towards Box','Like Box without the pause after breathing out, which some people find uncomfortable.'],
+  ['7-11',[7,0,11,0],'Settling nerves when you have time','A very long breath out. Count quickly if you run out of air, or use Fast.'],
+  ['Belly',[3,0,5,0],'Learning to breathe low and slow','One hand on your belly, one on your chest. Only the lower hand should move.',['Belly rises',,'Belly falls']],
+  ['Three-part',[2,2,2,6],'Loosening up after sitting','Fill in three steps, belly, ribs, then chest, and let it all go in one long breath out.',['Belly','Ribs','Chest','Breathe out'],[.35,.7,1,0]],
+  ['Ocean',[5,0,5,0],'Yoga, stretching or slow walking','Through your nose, tighten your throat slightly so the breath sounds like waves.',['In, like waves',,'Out, like waves']],
+  ['Cooling',[4,2,6,0],'Hot, or hot-headed','Breathe in through your mouth over a curled tongue or closed teeth, then out through your nose. Skip it in cold or dirty air.',['In, cool mouth','Hold','Out, nose']],
+  ['Lift',[6,0,4,0],'A gentle lift when you feel flat','The longer breath in is the wakeful half. Sit up tall, and keep it easy rather than forceful.'],
   yours,
+];
+// Photos for Box breathing: Wikimedia Commons file, and which part to keep when cropped (0 left, 100 right).
+const PHOTOS=[
+  ['Beech and ferns in Gullmarsskogen.jpg',50],['Birks of Aberfeldy (55085667062).jpg',62],['Bruderwald Nebel 286411.jpg',50],
+  ['Bruderwald-Herbst-026375.jpg',50],['Cliff Lake, Lassen Volcanic National Park-8179.jpg',35],['Dülmen, Börnste, Waldweg -- 2015 -- 4649.jpg',50],
+  ['Fanal (Madeira, Portugal), Lorbeerwald -- 2025 -- 1532.jpg',76],['Forest road Slavne 2017 G8.jpg',45],['Im Naturwaldreservat Wildacker 15.jpg',58],
+  ['Marshfield Pond October 2021 003.jpg',50],['Mount Shasta, Lake Siskiyou, SW view.jpg',52],['Mountain view in Robson valley.jpg',45],
+  ['New snow on young oaks in Tuntorp.jpg',50],['Snowy road Sosonka 2013 G1.jpg',30],['Spring forest Yyteri 3.jpg',50],
+  ['AchenseeWinter01.JPG',45],['Lençóis de Areia.JPG',50],['Glen Coe Rainbow.jpg',50],['Lac de Montriond 06.jpg',48],
+  ['Kuang Si Falls and a turquoise water pool in Luang Prabang province Laos.jpg',45],['Himalayas, Nepal.jpg',25],['Guaratiba morning.jpg',72],
+  ['Komargorod pond 2013 G3.jpg',50],['Amanhecer no Hercules --.jpg',60],
 ];
 const MINS=[1,3,5,10,15];
 const counts=p=>p.slice(0,4).filter(Boolean).join(' · ');
@@ -189,7 +219,7 @@ const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const spec=()=>{
   if(mode==='hold')return{type:'hold',hold:hold.h,rest:hold.r,sets:hold.c};
   if(mode==='stack')return{type:'stack',rounds:stack.rounds,steps:stack.steps.map(x=>({...x}))};
-  return{type:'breath',name:PATS[pat][0],p:paced(PATS[pat][1]),words:PATS[pat][4],m:min};
+  return{type:'breath',name:PATS[pat][0],p:paced(PATS[pat][1]),words:PATS[pat][4],lv:PATS[pat][5],m:min};
 };
 function intro(){
   if(mode==='stack'){const n=stack.steps.length;$('word').textContent='Stack';$('count').textContent=n+(n===1?' hold, ':' holds, ')+clock(sum(parts(spec()).map(x=>x.d)))+' in total';return}
@@ -218,6 +248,7 @@ function home(){
   if(q.left<v.left)w.scrollLeft-=v.left-q.left+30;else if(q.right>v.right)w.scrollLeft+=q.right-v.right+30;
   $('mins').innerHTML=MINS.map(m=>`<button data-m="${m}" aria-pressed="${m===min}" aria-label="${m} minutes">${m}${m===min?' min':''}</button>`).join('');
   }
+  nature();fetchNext();
   const s=secsToday();
   $('today').textContent=s<1?'Nothing yet today':s<60?'Today: '+(mode!=='breath'?Math.round(s)+' s held':'under 1 min'):'Today: '+Math.floor(s/60)+' min';
   $('sound').textContent=sound?'Sound on':'Sound off';
@@ -241,7 +272,9 @@ function at(o,t){
   const c=sum(p);let r=t%c,k=0;
   while(r>=p[k]){r-=p[k];k++}
   const f=r/p[k],e=(1-Math.cos(Math.PI*f))/2;
-  return{key:Math.floor(t/c)+'.'+k,word:o.words?.[k]||NAMES[k%4],tone:k%4,left:Math.ceil(p[k]-r),b:(o.name==='Sigh'?[e*.8,.8+e*.2,1-e,0]:[e,1,1-e,0])[k%4],fill:i=>i<k?1:i===k?f:0};
+  // how full the lungs are at the end of each part, 0 to 1
+  const lv=i=>(o.lv||[1,1,0,0])[i%4],from=lv(k+3),to=lv(k);
+  return{key:Math.floor(t/c)+'.'+k,cycle:Math.floor(t/c),word:o.words?.[k]||NAMES[k%4],tone:to>from?0:to<from?2:to?1:3,left:Math.ceil(p[k]-r),b:from+(to-from)*e,fill:i=>i<k?1:i===k?f:0};
 }
 // a hold session as a list of parts: get ready, hold, rest, hold ...
 function parts(o){
@@ -267,15 +300,58 @@ function atHold(ps,t){
   return{key:'h'+j,word:x.word,sub:x.sub,tone:x.tone,hold:x.hold,left:Math.ceil(x.d-(t-x.t)),next:x.t+x.d,b:x.hold?1-f:f,fill:i=>i<x.i?1:i===x.i&&x.hold?f:0};
 }
 const now=()=>run.parts?atHold(run.parts,run.el):at(run.o,run.el);
+// --- nature photos, an experiment on Box breathing only
+let photos=store.get('photos',true),info=null,failed=false,queue=[],ready=null,shown=-1;
+const boxed=()=>photos&&(run?run.o.name==='Box':mode==='breath'&&PATS[pat][0]==='Box');
+async function photoInfo(){ // one request for every address and credit
+  const q=new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',prop:'imageinfo',iiprop:'url|extmetadata',iiextmetadatafilter:'Artist|LicenseShortName',iiurlwidth:'1280',titles:PHOTOS.map(x=>'File:'+x[0]).join('|')});
+  const j=await (await fetch('https://commons.wikimedia.org/w/api.php?'+q)).json();
+  const plain=h=>new DOMParser().parseFromString(h||'','text/html').body.textContent.trim().replace(/\s+/g,' ');
+  return j.query.pages.filter(p=>p.imageinfo).map(p=>{
+    const i=p.imageinfo[0],m=i.extmetadata||{};
+    return{src:i.thumburl,page:i.descriptionurl,x:PHOTOS.find(x=>'File:'+x[0]===p.title)?.[1]??50,by:plain(m.Artist?.value).slice(0,60)||'Wikimedia Commons',lic:plain(m.LicenseShortName?.value)};
+  });
+}
+// load the next random photo ahead of time, so that a breath never waits for one
+function fetchNext(){
+  if(ready||!boxed())return;
+  ready=(async()=>{
+    info??=await photoInfo();
+    for(let n=0;n<4;n++){
+      if(!queue.length)queue=info.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+      const x=queue.pop(),im=new Image();im.src=x.src;
+      try{await im.decode();failed=false;return x}catch{}
+    }
+    throw 0;
+  })();
+  ready.then(x=>{ready.photo=x;if(run&&shown<0)nextPhoto(0)}).catch(()=>{ready=null;failed=true;if(!run)nature()});
+}
+function nextPhoto(cycle){
+  if(!boxed()||cycle===shown)return;
+  const x=ready?.photo;if(!x){fetchNext();return}
+  shown=cycle;ready=null;
+  const [a,b]=$('photos').querySelectorAll('img'),on=a.classList.contains('on')?b:a,off=on===a?b:a;
+  on.src=x.src;on.style.objectPosition=x.x+'% 50%';on.classList.add('on');off.classList.remove('on');
+  document.body.classList.add('pics');
+  $('credit').textContent='Photo: '+x.by+(x.lic?', '+x.lic:'');$('credit').href=x.page;
+  fetchNext();
+}
+function hidePhotos(){shown=-1;document.body.classList.remove('pics');$('credit').textContent='';$('credit').removeAttribute('href')}
+function nature(){
+  $('nature').hidden=!!run||mode!=='breath'||PATS[pat][0]!=='Box';
+  $('nature').setAttribute('aria-pressed',photos);
+  $('nature').textContent=!photos?'Nature photos off':failed?'Nature photos need internet':'Nature photos on';
+}
 function begin(o=spec(),from=0,held=0){
   const hold=o.type!=='breath',ps=hold?parts(o):null;
   const total=hold?sum(ps.map(x=>x.d)):Math.max(1,Math.round(o.m*60/sum(o.p)))*sum(o.p);
   run={o,parts:ps,total,held,el:from,last:performance.now(),key:'',left:0,paused:false};
-  $('home').hidden=true;$('live').hidden=false;$('mode').hidden=$('pace').hidden=true;$('skip').hidden=!hold;$('top').className='run';
+  $('home').hidden=true;$('live').hidden=false;$('mode').hidden=$('pace').hidden=$('nature').hidden=true;$('skip').hidden=!hold;$('top').className='run';
   if(!hold)$('pname').textContent=o.name+', '+counts(o.p);
   $('track').innerHTML=(hold?ps.filter(x=>x.hold).map(x=>x.d):o.p).map((w,k)=>w?`<span style="flex:${w}"><b data-k="${k}"></b></span>`:'').join('');
   $('track').style.gap=$('track').children.length>20?'1px':'';
   $('pause').textContent='Pause';
+  hidePhotos();fetchNext();
   awake(true);cancelAnimationFrame(raf);tick();
 }
 function tick(){
@@ -290,6 +366,7 @@ function tick(){
   const n2=s.left>60?clock(s.left):String(s.left);if($('count').textContent!==n2)$('count').textContent=n2;
   const c=clock(Math.ceil(run.total-run.el));if($('time').textContent!==c)$('time').textContent=c;
   breath(s.b);
+  if(!run.parts&&s.cycle!==shown)nextPhoto(s.cycle);
   for(const b of $('track').querySelectorAll('b'))b.style.transform=`scaleX(${s.fill(+b.dataset.k)})`;
   raf=requestAnimationFrame(tick);
 }
@@ -302,7 +379,7 @@ function pause(on){
 function finish(done){
   if(!run)return;
   const hold=!!run.parts,s=hold?run.held:Math.min(run.el,run.total);store.set(TKEY(),{d:day(),s:secsToday()+s});
-  cancelAnimationFrame(raf);run=null;awake(false);if(done)chime(4);
+  cancelAnimationFrame(raf);run=null;hidePhotos();awake(false);if(done)chime(4);
   $('live').hidden=true;$('home').hidden=false;$('mode').hidden=false;$('top').className='';
   intro();
   if(done){$('word').textContent='Well done';$('count').textContent=hold?'You held for '+clock(Math.round(s))+' in total':'You finished '+clock(Math.round(s))+' of breathing'}
@@ -321,6 +398,7 @@ function steps(){
   $('steps').innerHTML=rows().map((x,k)=>`<div class="step"><span>${x.l}</span><button data-k="${k}" data-d="-1" aria-label="${x.l}: less">−</button><output>${x.u?dur(x.a[x.k]):x.a[x.k]}</output><button data-k="${k}" data-d="1" aria-label="${x.l}: more">+</button></div>`).join('');
 }
 $('pace').onclick=e=>{const b=e.target.closest('button');if(!b)return;pace=b.dataset.p;store.set('pace',pace);intro();home()};
+$('nature').onclick=()=>{photos=!photos;store.set('photos',photos);failed=false;home()};
 $('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.v;store.set('mode',mode);intro();home()};
 $('pats').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
