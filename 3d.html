@@ -53,24 +53,38 @@ async function address(p){
   p.src=i.thumburl;p.page=i.descriptionurl;p.by=plain(i.extmetadata.Artist?.value).slice(0,60)+', '+plain(i.extmetadata.LicenseShortName?.value);
 }
 let model;
-async function work(p,img){ // no ready-made map: estimate one
+async function work(p){ // no ready-made map: estimate one
   say('Working out the depth. The first time downloads about 27 MB…');
   model??=(async()=>{
     const {pipeline}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.3');
     return pipeline('depth-estimation','onnx-community/depth-anything-v2-small',{dtype:'q8',device:'wasm'});
   })();
-  const {depth}=await (await model)(img.src);
+  const {depth}=await (await model)(p.src);
   return depth.toCanvas();
 }
-async function get(p,fresh){
+async function get(p){
   await address(p);
   p.img??=await load(p.src);
-  if(!p.depth&&!fresh)p.depth=await load('depth/'+p.id+'.png').catch(()=>null);
-  p.depth??=await work(p,p.img);
+  if(!p.depth)p.depth=await load('depth/'+p.id+'.png').catch(()=>null);
+  p.depth??=await work(p);
   return p;
 }
 
+const q=new URLSearchParams(location.search),make=q.get('make');
+// ?make=N estimates photo N's depth afresh and shows only that map, for saving into depth/. &photo=1 shows the photo at the same size.
+if(make!==null){
+  try{
+    const p=PICS[+make];await address(p);p.img=await load(p.src);
+    const from=q.get('photo')?p.img:await work(p),k=Math.min(900/p.img.width,900/p.img.height),o=document.createElement('canvas');
+    o.width=Math.round(p.img.width*k);o.height=Math.round(p.img.height*k);o.getContext('2d').drawImage(from,0,0,o.width,o.height);
+    o.style.cssText=`position:static;width:${o.width}px;height:${o.height}px`;
+    document.body.replaceChildren(o);document.title='ready '+p.id+' '+o.width+'x'+o.height;
+  }catch(e){say('Failed: '+(e.message||e.type||e))}
+  await new Promise(()=>{});
+}
+
 const c=$('gl'),gl=c.getContext('webgl',{antialias:false,preserveDrawingBuffer:true});
+if(!gl){say('This browser cannot draw in 3D.');throw Error('no webgl')}
 const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x};
 const pr=gl.createProgram();
 gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 u;void main(){u=a*.5+.5;u.y=1.-u.y;gl_Position=vec4(a,0.,1.);}'));
@@ -138,14 +152,7 @@ addEventListener('deviceorientation',e=>{if(!tilting||from||e.gamma==null)return
 $('map').onclick=()=>{showMap=!showMap;$('map').setAttribute('aria-pressed',showMap)};
 $('prev').onclick=()=>show(at-1);$('next').onclick=()=>show(at+1);
 
-// ?make=N estimates photo N's depth afresh and shows only that map, for saving into depth/
-const q=new URLSearchParams(location.search),make=q.get('make');
-if(make!==null){
-  const p=await get(PICS[+make],true),k=Math.min(900/p.img.width,900/p.img.height),o=document.createElement('canvas');
-  o.width=Math.round(p.img.width*k);o.height=Math.round(p.img.height*k);o.getContext('2d').drawImage(p.depth,0,0,o.width,o.height);
-  o.style.cssText=`position:static;width:${o.width}px;height:${o.height}px`;
-  document.body.replaceChildren(o);document.title='ready '+p.id+' '+o.width+'x'+o.height;
-}else show(+(q.get('n')||0));
+show(+(q.get('n')||0));
 </script>
 </body>
 </html>
