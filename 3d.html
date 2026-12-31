@@ -62,11 +62,35 @@ async function work(p){ // no ready-made map: estimate one
   const {depth}=await (await model)(p.src);
   return depth.toCanvas();
 }
+// What is behind the near things: leave them out and let the colours around them flow in.
+// Returns the photo with the near things filled over; alpha tells where that was done.
+function behind(img,depth){
+  const mk=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}).getContext('2d',{willReadFrequently:true});
+  const h=320,w=Math.round(img.width*h/img.height),R=100,read=(im,w,h)=>{const x=mk(w,h);x.drawImage(im,0,0,w,h);return x.getImageData(0,0,w,h)};
+  const D=read(depth,w,h).data,S=read(img,w,h).data,n=w*h,v=new Float32Array(n).map((_,i)=>D[i*4]);
+  const run=(a,len,step,lines,jump,r,f)=>{const o=new Float32Array(n);for(let l=0;l<lines;l++)for(let i=0;i<len;i++){let q=a[l*jump+i*step];for(let j=Math.max(0,i-r);j<=Math.min(len-1,i+r);j++)q=f(q,a[l*jump+j*step]);o[l*jump+i*step]=q}return o};
+  const area=(a,r,f)=>run(run(a,w,1,h,w,r,f),h,w,w,1,r,f),lo=area(v,R,Math.min),near=v.map((d,i)=>d-lo[i]>42?1:0),wide=area(near,4,Math.max);
+  // pull: average what is known, coarser and coarser. push: fill what is unknown from the coarser level.
+  let lev={w,h,c:new Float32Array(n*4)};for(let i=0;i<n;i++){const k=1-wide[i];for(let j=0;j<3;j++)lev.c[i*4+j]=S[i*4+j]*k;lev.c[i*4+3]=k}
+  const all=[lev];
+  while(lev.w>1||lev.h>1){const W=(lev.w+1)>>1,H=(lev.h+1)>>1,c=new Float32Array(W*H*4);
+    for(let y=0;y<lev.h;y++)for(let x=0;x<lev.w;x++)for(let j=0;j<4;j++)c[((y>>1)*W+(x>>1))*4+j]+=lev.c[(y*lev.w+x)*4+j];
+    for(let i=0;i<W*H;i++){const k=c[i*4+3];if(k>1)for(let j=0;j<4;j++)c[i*4+j]/=k}
+    lev={w:W,h:H,c};all.push(lev)}
+  const at=(l,x,y,j)=>{x=Math.max(0,Math.min(l.w-1,x));y=Math.max(0,Math.min(l.h-1,y));const a=x|0,b=y|0,A=Math.min(l.w-1,a+1),B=Math.min(l.h-1,b+1),s=x-a,t=y-b,g=(x,y)=>l.c[(y*l.w+x)*4+j];return (g(a,b)*(1-s)+g(A,b)*s)*(1-t)+(g(a,B)*(1-s)+g(A,B)*s)*t};
+  for(let k=all.length-2;k>=0;k--){const l=all[k],u=all[k+1];for(let y=0;y<l.h;y++)for(let x=0;x<l.w;x++){const i=(y*l.w+x)*4,m=1-l.c[i+3];if(m>0){for(let j=0;j<3;j++)l.c[i+j]+=m*at(u,x/2-.25,y/2-.25,j);l.c[i+3]=1}}}
+  const H=Math.min(900,img.height),W=Math.round(img.width*H/img.height),o=read(img,W,H),f=all[0],m={w,h,c:new Float32Array(n*4)};
+  for(let i=0;i<n;i++){m.c[i*4]=wide[i];m.c[i*4+1]=near[i]}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=(x+.5)*w/W-.5,Y=(y+.5)*h/H-.5,i=(y*W+x)*4,k=at(m,X,Y,0);
+    if(k>0)for(let j=0;j<3;j++)o.data[i+j]=o.data[i+j]*(1-k)+at(f,X,Y,j)*k;o.data[i+3]=at(m,X,Y,1)*255}
+  return o;
+}
 async function get(p){
   await address(p);
   p.img??=await load(p.src);
   if(!p.depth)p.depth=await load('depth/'+p.id+'.png').catch(()=>null);
   p.depth??=await work(p);
+  p.back??=behind(p.img,p.depth);
   return p;
 }
 
@@ -89,11 +113,11 @@ const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShade
 const pr=gl.createProgram();
 gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 u;void main(){u=a*.5+.5;u.y=1.-u.y;gl_Position=vec4(a,0.,1.);}'));
 gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;
-varying vec2 u;uniform sampler2D photo,depth;uniform vec2 size,off,mid;uniform float map;
+varying vec2 u;uniform sampler2D photo,depth,back;uniform vec2 size,off,mid;uniform float map;
 const float N=56.;
 void main(){
   vec2 base=mid+(u-.5)*size;
-  float focus=.4,last=0.,d=1.;vec2 p=base;
+  float focus=.4,last=0.,d=1.,hole=0.;vec2 p=base;
   for(float i=0.;i<=N;i++){
     d=1.-i/N;
     p=base+off*(d-focus);
@@ -101,31 +125,32 @@ void main(){
     if(h>=d){
       float over=h-d,t=last/(last+over+1e-5);
       p=base+off*(d+(1.-t)/N-focus); // passed the surface: step back to where the line crossed it
-      if(over>.07&&i>0.){ // ran into the side of something: a gap the photo never saw. Fill it with what lies beside it, mirrored
-        vec2 way=normalize(off+1e-6),e=base+off*(d+1./N-focus)+way*.012;
-        float gap=max(0.,d-texture2D(depth,e).r);
-        p=e+off*gap;
-        if(texture2D(depth,p).r>d-gap+.12)p=e;
+      vec2 way=normalize(off+1e-6);
+      if(i>0.&&(over>.07||texture2D(depth,p-way*.004).r-h>.05)){ // ran into the side of something: look past it
+        vec2 e=p+way*.008,e2=p+way*.014;float h1=texture2D(depth,e).r,h2=texture2D(depth,e2).r;if(h2<h1){e=e2;h1=h2;}
+        float gap=max(0.,d-h1);
+        p=e+off*gap;                                              // fill the gap with what lies beside it, mirrored
+        if(texture2D(depth,p).r>h1+.12){p=e;hole=1.;}             // that is a near thing too: use the filled-in layer
       }
       break;
     }
     last=d-h;
   }
-  gl_FragColor=map>.5?vec4(vec3(texture2D(depth,p).r),1.):texture2D(photo,p);
+  gl_FragColor=map>.5?vec4(vec3(texture2D(depth,p).r),1.):hole>.5?vec4(texture2D(back,p).rgb,1.):texture2D(photo,p);
 }`));
 gl.linkProgram(pr);gl.useProgram(pr);
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 gl.enableVertexAttribArray(0);gl.bindAttribLocation(pr,0,'a');gl.vertexAttribPointer(gl.getAttribLocation(pr,'a'),2,gl.FLOAT,false,0,0);
 const U=n=>gl.getUniformLocation(pr,n),un={size:U('size'),off:U('off'),mid:U('mid'),map:U('map')};
-gl.uniform1i(U('photo'),0);gl.uniform1i(U('depth'),1);
-const tex=[0,1].map(i=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);for(const [k,v] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t});
+gl.uniform1i(U('photo'),0);gl.uniform1i(U('depth'),1);gl.uniform1i(U('back'),2);
+const tex=[0,1,2].map(i=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);for(const [k,v] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t});
 
 let at=0,pic=null,look=[0,0],want=null,showMap=false,t0=performance.now();
 async function show(n){
   at=(n+PICS.length)%PICS.length;const mine=at;pic=null;say('Loading…');$('credit').textContent='';
   try{
     const p=await get(PICS[at]);if(mine!==at)return;
-    [p.img,p.depth].forEach((im,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im)});
+    [p.img,p.depth,p.back].forEach((im,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im)});
     pic=p;say('');$('credit').textContent='Photo: '+p.by;$('credit').href=p.page;
   }catch(e){say('This one did not load. Try the next.');console.error(e)}
 }

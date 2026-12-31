@@ -40,6 +40,8 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #photos img.on{opacity:1}
 #photos::after{content:"";position:absolute;inset:0;background:linear-gradient(#1a0c1ecc,#1a0c1e59 24%,#1a0c1e00 38%,#1a0c1e00 52%,#1a0c1eb3 74%,#1a0c1ee6)}
 #ring{position:absolute;z-index:1;left:50%;top:44%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;border:4px solid #fff;background:#ffffff2e;transform:scale(calc(.4 + var(--b)*.6))}
+#solid{position:absolute;inset:0;width:100%;height:100%;opacity:0;visibility:hidden;transition:opacity .8s}
+.solid #solid{opacity:1;visibility:visible}.solid #top,.solid #left{text-shadow:0 1px 12px #43203f}.solid .alt{background:#1a0c1e80}
 .faces #ring{background:none;border-width:3px}
 .still #photos img{transform:none}.still #ring{transform:none;opacity:calc(.35 + var(--b)*.65)}
 </style>
@@ -49,6 +51,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
   </div>
   <div id="sea"><i style="top:7px;width:210px"></i><i style="top:17px;width:150px"></i><i style="top:29px;width:176px"></i><i style="top:43px;width:92px"></i></div>
   <div id="photos"><img alt=""><img alt=""><div id="ring"></div></div>
+  <canvas id="solid"></canvas>
 </div>
 
 <style>
@@ -73,8 +76,10 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #pats small{display:block;font-size:14px;font-weight:500;color:#f6d3d3}
 #pats.breath{grid-template:repeat(2,auto)/none;grid-auto-flow:column;grid-auto-columns:28.5%;flex:none;overflow-x:auto;scrollbar-width:none;border-radius:16px}
 #pats.stack{display:flex;flex:none;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;border-radius:16px}
-#pats.stack button{flex:0 0 118px;min-height:104px;padding:8px;scroll-snap-align:start}
+#pats.stack button{flex:0 0 122px;background:#43203fd9;min-height:104px;padding:8px;scroll-snap-align:start}
 #pats.stack strong{display:block;font-size:20px;margin:3px 0}
+#tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#tools button{background:#ffffff26;border-radius:16px;font-weight:600;font-size:16px}#tools button:disabled{opacity:.45}
+#pats.stack em{display:block;font-style:normal;font-size:15px;line-height:1.15;min-height:2.3em}
 #mins b{flex:1.6;align-self:center;text-align:center;font-weight:600;font-size:16px}
 #mins{display:flex;background:#ffffff1c;border-radius:16px}
 #mins button{flex:1;border-radius:16px;font-weight:600;font-size:16px}
@@ -93,16 +98,18 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 @media(max-height:700px){#sea i{display:none}}
 @media(max-height:640px){#panel{inset-block-start:calc(var(--hz) + 12px)}#panel>div{gap:7px}.go,.alt{min-height:46px}}
 </style>
-<header id="top"><h1 id="word" aria-live="polite">Breathe</h1><p id="count"></p><div id="mode" role="group" aria-label="Timer type"><button data-v="breath">Breathe</button><button data-v="hold">Holds</button><button data-v="stack">Stack</button></div><br><div id="pace" role="group" aria-label="Pace"><button data-p="slow">Slow</button><button data-p="normal">Normal</button><button data-p="fast">Fast</button></div><br><div id="scenes" role="group" aria-label="Background"><button data-c="nature">Nature</button><button data-c="people">People</button><button data-c="mix">Mix</button><button data-c="sun">Sun</button><button id="setup">Edit</button></div></header>
+<header id="top"><h1 id="word" aria-live="polite">Breathe</h1><p id="count"></p><div id="mode" role="group" aria-label="Timer type"><button data-v="breath">Breathe</button><button data-v="hold">Holds</button><button data-v="stack">Stack</button></div><br><div id="pace" role="group" aria-label="Pace"><button data-p="slow">Slow</button><button data-p="normal">Normal</button><button data-p="fast">Fast</button></div><br><div id="scenes" role="group" aria-label="Background"><button data-c="3d">3D</button><button data-c="nature">Nature</button><button data-c="people">People</button><button data-c="mix">Mix</button><button data-c="sun">Sun</button><button id="setup">Edit</button></div></header>
 <main id="panel">
   <div id="home">
     <div id="pats" role="group" aria-label="Pattern"></div>
     <div id="mins" role="group" aria-label="Session length"></div>
+    <div id="tools"><button id="make">New</button><button id="easier">Easier</button><button id="harder">Harder</button><button id="saved">Saved</button></div>
     <button class="go" id="start">Start</button>
     <div class="foot"><span id="today"></span><button id="sound"></button><button id="info">Guide</button></div>
   </div>
   <div id="live" hidden>
     <div id="left"><span id="time"></span><small id="pname"></small></div>
+    <div id="livelike"></div>
     <div id="track" aria-hidden="true"></div>
     <div class="row"><button class="alt" id="end">End</button><button class="alt" id="skip">Skip</button><button class="go" id="pause">Pause</button></div>
     <a id="credit" target="_blank" rel="noopener"></a>
@@ -117,6 +124,20 @@ dialog h3{margin:0 0 6px;font-size:18px}dl{margin:0 0 16px;font-size:16px}dt{fon
 #blist button{display:block;width:100%;text-align:start;background:#43203f14;border-radius:16px;padding:11px 14px;margin-bottom:8px;font-size:16px;line-height:1.35}
 #blist b,#blist span{display:block}#blist span{font-weight:600;color:#8a2f55}
 dialog h3{margin-top:18px}
+#howrow,#which,.taste,.saved{display:flex;align-items:center;gap:10px}#howrow{align-items:flex-start}#how{flex:1}
+.thumbs{display:inline-flex;gap:6px}.thumbs button{width:46px;border-radius:14px;background:#43203f1f!important;font-size:21px;line-height:1;filter:grayscale(1);opacity:.75}
+#livelike{text-align:center;margin-top:6px}#livelike:empty{display:none}#livelike .thumbs button{background:#1a0c1e66!important}#livelike [aria-pressed=true]{background:var(--sun)!important}
+.solid #pname{font-size:16px;font-weight:600;color:#fff}
+.thumbs [aria-pressed=true]{background:#43203f!important;filter:none;opacity:1}
+.taste{padding:4px 0;font-weight:600}.taste span:first-child{flex:1}
+dialog select{flex:1;min-height:46px;padding:0 10px;border:0;border-radius:14px;background:#43203f1f;color:var(--plum);color-scheme:light;font:inherit;font-weight:600;font-size:16px}#which{margin-bottom:10px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick button{border-radius:14px;background:#43203f1f;font-weight:600;font-size:16px}.pick [aria-pressed=true]{background:#43203f!important;color:#fff}
+#planner h3{margin:14px 0 6px}#mmsg{font-weight:600;margin:8px 0 0}#mmsg:empty{display:none}
+.saved{margin-bottom:8px}.saved button{border-radius:14px;background:#43203f1f;font-weight:600;font-size:16px}.saved button:first-child{flex:1;text-align:left;padding:8px 12px;line-height:1.2}.saved small{display:block;font-weight:500;font-size:14px}.saved button:last-child{padding:0 12px}
+#show3d{display:block;width:100%;aspect-ratio:1/.86;border-radius:18px;background:#7a4266;margin:0 0 10px}#show3d[hidden]{display:none}
+#how{min-height:4.2em}#how b{display:block;font-size:18px}
+#glist{display:grid;grid-template-columns:1fr 1fr;gap:8px}#glist button{background:#43203f1f;color:var(--plum);border-radius:14px;min-height:46px;padding:6px 8px;font-weight:600;font-size:16px;line-height:1.15}
+dialog #glist button[aria-pressed=true]{background:#43203f!important;color:#fff}#gh{scroll-margin-top:18px}
 dialog p{margin:0 0 12px;font-size:16px}
 #order{margin-top:8px}#order button{border-radius:14px;background:#43203f1f;font-weight:600;font-size:16px}#order button:disabled{opacity:.4}
 #quick small{display:block;font-size:13px;font-weight:500}
@@ -133,7 +154,19 @@ dialog input,dialog textarea{width:100%;min-height:46px;padding:10px 12px;border
 dialog .go{margin-top:12px;background:var(--plum);color:#fff}
 dialog button:focus-visible{outline-color:var(--rose)}
 </style>
-<dialog id="custom" aria-labelledby="ch"><h2 id="ch"></h2><div id="quick" role="group" aria-label="Hold time"></div><div id="steps"></div><div class="row" id="order"><button id="earlier">Earlier</button><button id="later">Later</button><button id="remove">Remove</button></div><button class="go" id="cok">Done</button></dialog>
+<dialog id="custom" aria-labelledby="ch"><h2 id="ch"></h2><div id="which"><select id="ex" aria-label="Exercise"></select><span id="exlike"></span></div><div id="quick" role="group" aria-label="Hold time"></div><div id="steps"></div><div class="row" id="order"><button id="earlier">Earlier</button><button id="later">Later</button><button id="remove">Remove</button></div><button class="go" id="cok">Done</button></dialog>
+<dialog id="planner" aria-labelledby="mh"><h2 id="mh" tabindex="-1" autofocus style="outline:0">New stack</h2>
+<h3>How long</h3><div class="pick" data-pick="mins"><button data-v="5">5 min</button><button data-v="10">10 min</button><button data-v="15">15 min</button><button data-v="20">20 min</button></div>
+<h3>Focus</h3><div class="pick" data-pick="focus"><button data-v="all">Whole body</button><button data-v="core">Core</button><button data-v="legs">Legs</button><button data-v="upper">Arms, back</button></div>
+<h3>I have</h3><div class="pick" data-pick="gear"><button data-v="wall">A wall</button><button data-v="bar">A pull-up bar</button></div>
+<h3>Difficulty</h3><div class="step"><span id="lvl"></span><button data-l="-1" aria-label="Easier">−</button><button data-l="1" aria-label="Harder">+</button></div>
+<button class="go" id="mix">Make a stack</button><p id="mmsg" role="status"></p>
+<h3>Exercises you like</h3><p>Liked ones come up more often. Disliked ones are left out.</p><div id="tastes"></div>
+<button class="plain" id="mclose">Close</button></dialog>
+<dialog id="shelf" aria-labelledby="sh"><h2 id="sh" tabindex="-1" autofocus style="outline:0">Saved stacks</h2>
+<div id="stacks"></div>
+<label for="sname">Save the current stack as</label><input id="sname" type="text" maxlength="40" autocomplete="off">
+<button class="go" id="ssave">Save</button><button class="plain" id="sclose">Close</button></dialog>
 <dialog id="photoset" aria-labelledby="ph"><h2 id="ph" tabindex="-1" autofocus style="outline:0">Photos</h2>
 <p>With a free Unsplash key, the app fetches new photos that match your words, from a different country each time. Without one, it uses its built-in photos.</p>
 <label for="ukey">Unsplash access key</label><input id="ukey" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste your key">
@@ -145,7 +178,7 @@ dialog button:focus-visible{outline-color:var(--rose)}
 <button class="go" id="usave">Save and test</button><button class="plain" id="uclose">Close</button></dialog>
 <dialog id="tips" aria-labelledby="th"><h2 id="th">Guide</h2>
 <h3>Which breathing, when</h3><p>Tap one to choose it.</p><div id="blist"></div>
-<h3 id="gh">Isometric exercises</h3><dl id="glist"></dl>
+<h3 id="gh">Isometric exercises</h3><canvas id="show3d" role="img" hidden></canvas><div id="howrow"><p id="how" aria-live="polite"></p><span id="howlike"></span></div><div id="glist"></div>
 <h3>Tips</h3>
 <p>Unless a pattern says otherwise, breathe gently through your nose, and let your belly move. You don't need to fill your lungs completely. These are for relaxing, not a treatment, so get medical help for breathing trouble that is new, severe or doesn't pass.</p>
 <p>Stop and breathe normally if you feel dizzy or unwell. Don't use it while driving, in a bath or in water. If you're pregnant or have a heart or lung condition, check with a doctor before holding your breath.</p>
@@ -153,6 +186,7 @@ dialog button:focus-visible{outline-color:var(--rose)}
 <p>No chimes? Check that your iPhone isn't in silent mode.</p>
 <button class="go" id="tok">Got it</button></dialog>
 
+<script src="plan.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -211,17 +245,6 @@ if(!PACE[pace])pace='normal';
 const paced=p=>p.map(s=>s?Math.max(1,Math.round(s*PACE[pace])):0);
 const HOLDS=[30,45,60,90,120,150];
 const hold=store.get('hold',{h:30,r:30,c:3});
-// the exercise list in the Guide: name, how to do it. Add a line to add an exercise.
-const GUIDE=[
-  ['Wall sit','Back flat on the wall, knees over ankles, thighs level with the floor.'],
-  ['Plank','Elbows under shoulders, body in one straight line.'],
-  ['Side plank','Elbow under shoulder, hips high. Do both sides.'],
-  ['Hollow hold','On your back, lower back pressed down, arms and legs raised.'],
-  ['Glute bridge','Feet flat, hips up, squeeze at the top.'],
-  ['Dead hang','Firm grip on a bar, shoulders active, legs relaxed.'],
-  ['Split squat hold','Back knee just off the floor. Do both sides.'],
-  ['Calf raise hold','Stand tall on your toes, near a wall for balance.'],
-];
 const QUICK=[30,60,90,120,150];
 const dur=s=>s>=60&&s%30===0?s/60+' min':s>60?clock(s):s+' s';
 const HSET=[['Hold','h',5,300,5,' s'],['Rest','r',5,180,5,' s'],['Sets','c',1,10,1,'']];
@@ -229,6 +252,10 @@ const HSET=[['Hold','h',5,300,5,' s'],['Rest','r',5,180,5,' s'],['Sets','c',1,10
 const stack=store.get('stack',{rounds:1,steps:[{h:60,r:30},{h:90,r:30},{h:120,r:30}]});
 const saveStack=()=>store.set('stack',stack);
 let si=0;
+// what to make stacks from: how long, which part of the body, what is at hand, how hard
+const plan={mins:10,focus:'all',gear:{wall:true,bar:false},level:4,...store.get('plan',{})};
+const taste=store.get('taste',{}); // exercise: 1 liked, -1 disliked
+const kept=store.get('stacks',[]); // saved stacks
 let mode=store.get('mode','breath');
 // earlier versions saved a position in a shorter list
 const was=['Box','4-7-8','Even','Long out','Triangle','Yours'][store.get('pat',0)];
@@ -250,11 +277,12 @@ const spec=()=>{
   return{type:'breath',name:PATS[pat][0],p:paced(PATS[pat][1]),words:PATS[pat][4],lv:PATS[pat][5],m:min};
 };
 function intro(){
-  if(mode==='stack'){const n=stack.steps.length;$('word').textContent='Stack';$('count').textContent=n+(n===1?' hold, ':' holds, ')+clock(sum(parts(spec()).map(x=>x.d)))+' in total';return}
+  if(mode==='stack'){const n=stack.steps.length;$('word').textContent='Stack';$('count').textContent='Level '+plan.level+', '+n+(n===1?' hold, ':' holds, ')+clock(sum(parts(spec()).map(x=>x.d)));return}
   $('word').textContent=mode==='hold'?'Hold':'Breathe';
   $('count').textContent=mode==='hold'?dur(hold.h)+' × '+hold.c+', '+clock(sum(parts(spec()).map(x=>x.d)))+' in total':PATS[pat][2];
 }
 function home(){
+  $('tools').hidden=mode!=='stack';$('easier').disabled=plan.level<=1;$('harder').disabled=plan.level>=LEVELS;
   $('pace').hidden=mode!=='breath';
   for(const b of $('pace').children)b.setAttribute('aria-pressed',b.dataset.p===pace);
   for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.v===mode);
@@ -263,7 +291,7 @@ function home(){
   $('pats').className=mode==='hold'?'':mode;
   const at0=$('pats').scrollLeft;
   if(mode==='stack'){
-    $('pats').innerHTML=stack.steps.map((x,i)=>`<button data-i="${i}">Hold ${i+1}<strong>${dur(x.h)}</strong><small>${x.r?'then rest '+dur(x.r):'no rest after'}</small></button>`).join('')+(stack.steps.length<12?'<button data-add="1"><strong>+</strong>Add hold</button>':'');
+    $('pats').innerHTML=stack.steps.map((x,i)=>`<button data-i="${i}"><em>${stepName(x)||'Hold '+(i+1)}</em><strong>${dur(x.h)}</strong><small>${x.r?'then rest '+dur(x.r):'no rest after'}</small></button>`).join('')+(stack.steps.length<12?'<button data-add="1"><strong>+</strong>Add hold</button>':'');
     $('mins').innerHTML=`<button data-r="-1" aria-label="Fewer rounds">−</button><b>${stack.rounds} ${stack.rounds===1?'round':'rounds'}</b><button data-r="1" aria-label="More rounds">+</button>`;
   }else if(mode==='hold'){
     $('pats').innerHTML=HOLDS.map(h=>`<button data-h="${h}" aria-pressed="${h===hold.h}">${dur(h)}</button>`).join('');
@@ -309,23 +337,23 @@ function parts(o){
   const items=[],out=[];
   if(o.type==='stack'){
     for(let c=1;c<=o.rounds;c++)o.steps.forEach((x,k)=>{
-      const what=dur(x.h)+' hold';
-      items.push({h:x.h,r:x.r,next:what,sub:what+' · '+(k+1)+' of '+o.steps.length+(o.rounds>1?', round '+c+' of '+o.rounds:'')});
+      const what=stepName(x)||dur(x.h)+' hold';
+      items.push({h:x.h,r:x.r,ex:x.ex,side:x.side,next:what,sub:what+' · '+(k+1)+' of '+o.steps.length+(o.rounds>1?', round '+c+' of '+o.rounds:'')});
     });
   }else for(let c=1;c<=o.sets;c++){
     const l='set '+c+' of '+o.sets;items.push({h:o.hold,r:o.rest,next:l,sub:dur(o.hold)+' hold · '+l});
   }
   items.forEach((x,i)=>{
     const d=i?items[i-1].r:5;
-    if(d)out.push({word:i?'Rest':'Get ready',d,sub:'Next: '+x.next,i,tone:3});
-    out.push({word:'Hold',d:x.h,sub:x.sub,i,tone:4,hold:true});
+    if(d)out.push({word:i?'Rest':'Get ready',d,sub:'Next: '+x.next,i,tone:3,ex:x.ex,side:x.side});
+    out.push({word:'Hold',d:x.h,sub:x.sub,i,tone:4,hold:true,ex:x.ex,side:x.side});
   });
   let t=0;for(const x of out){x.t=t;t+=x.d}
   return out;
 }
 function atHold(ps,t){
   const j=ps.findLastIndex(x=>t>=x.t),x=ps[j],f=(t-x.t)/x.d;
-  return{key:'h'+j,word:x.word,sub:x.sub,tone:x.tone,hold:x.hold,slot:x.hold?'h'+j+'.'+Math.floor((t-x.t)/30):null,left:Math.ceil(x.d-(t-x.t)),next:x.t+x.d,b:x.hold?1-f:f,fill:i=>i<x.i?1:i===x.i&&x.hold?f:0};
+  return{key:'h'+j,part:x,word:x.word,sub:x.sub,tone:x.tone,hold:x.hold,slot:x.hold?'h'+j+'.'+Math.floor((t-x.t)/30):null,left:Math.ceil(x.d-(t-x.t)),next:x.t+x.d,b:x.hold?1-f:f,fill:i=>i<x.i?1:i===x.i&&x.hold?f:0};
 }
 const now=()=>run.parts?atHold(run.parts,run.el):at(run.o,run.el);
 // --- photos behind the timer
@@ -373,7 +401,18 @@ async function builtin(kind){
   if(!queue[kind]?.length)queue[kind]=mixed(list);
   return{...queue[kind].pop(),kind};
 }
-const pics=()=>scene!=='sun';
+const pics=()=>scene!=='sun'&&!solid();
+// --- the 3D figure behind a stack: shows the next exercise while you rest, then holds with you
+let three=store.get('three',true),fig=null;
+const has3d=()=>mode==='stack'&&stack.steps.some(x=>x.ex),solid=()=>run?!!run.solid:three&&has3d();
+const load=()=>fig??=import('./figure.js').then(m=>{const s=m.stage($('solid'),{top:.15,bottom:.4});if(!s)throw 0;return{m,s}}).catch(()=>{fig=null;three=false;return null});
+async function show3d(p,first){
+  const f=await load();
+  if(!run?.solid)return;
+  if(!f){run.solid=false;document.body.classList.remove('solid');return nextPhoto('start')} // no 3D here: photos instead
+  const [list,o]=!p.hold&&f.m.demo(p.ex,p.side)||f.m.hold(p.ex,p.side);
+  f.s.play(list,{...o,keep:!first,at:p.hold?1:0});document.body.classList.add('solid');
+}
 // breathing shows portraits, holds show yoga
 const faces=()=>(run?run.o.type:mode)==='breath'?'people':'yoga';
 async function photoInfo(list){
@@ -423,19 +462,21 @@ function offline(){
 }
 function scenes(){
   $('scenes').hidden=!!run;
+  $('scenes').querySelector('[data-c="3d"]').hidden=!has3d();
   $('scenes').querySelector('[data-c=people]').textContent=mode==='breath'?'People':'Yoga';
-  for(const b of $('scenes').children)if(b.dataset.c)b.setAttribute('aria-pressed',b.dataset.c===scene);
+  for(const b of $('scenes').children)if(b.dataset.c)b.setAttribute('aria-pressed',solid()?b.dataset.c==='3d':b.dataset.c===scene);
 }
 function begin(o=spec(),from=0,held=0){
   const hold=o.type!=='breath',ps=hold?parts(o):null;
   const total=hold?sum(ps.map(x=>x.d)):Math.max(1,Math.round(o.m*60/sum(o.p)))*sum(o.p);
   run={o,parts:ps,total,held,el:from,last:performance.now(),key:'',left:0,paused:false};
   $('home').hidden=true;$('live').hidden=false;$('mode').hidden=$('pace').hidden=$('scenes').hidden=true;$('skip').hidden=!hold;$('top').className='run';
-  if(!hold)$('pname').textContent=o.name+', '+counts(o.p);
+  if(!hold)$('livelike').innerHTML='',$('pname').textContent=o.name+', '+counts(o.p);
   $('track').innerHTML=(hold?ps.filter(x=>x.hold).map(x=>x.d):o.p).map((w,k)=>w?`<span style="flex:${w}"><b data-k="${k}"></b></span>`:'').join('');
   $('track').style.gap=$('track').children.length>20?'1px':'';
   $('pause').textContent='Pause';
-  hidePhotos();nextPhoto('start');
+  run.solid=o.type==='stack'&&three&&o.steps.some(x=>x.ex);
+  hidePhotos();if(run.solid)show3d(now().part,true);else nextPhoto('start');
   awake(true);cancelAnimationFrame(raf);tick();
 }
 function tick(){
@@ -445,7 +486,7 @@ function tick(){
   run.el+=dt;
   if(run.el>=run.total)return finish(true);
   const s=now();
-  if(s.key!==run.key){run.key=s.key;run.left=s.left;$('word').textContent=s.word;if(s.sub)$('pname').textContent=s.sub;chime(s.tone)}
+  if(s.key!==run.key){if(run.solid&&run.key)show3d(s.part);run.key=s.key;run.left=s.left;$('word').textContent=s.word;if(s.sub)$('pname').textContent=s.sub;$('livelike').innerHTML=s.part?.ex?thumbs(s.part.ex):'';chime(s.tone)}
   if(s.left!==run.left){run.left=s.left;if(run.parts&&s.left<=3)chime(5)}
   const n2=s.left>60?clock(s.left):String(s.left);if($('count').textContent!==n2)$('count').textContent=n2;
   const c=clock(Math.ceil(run.total-run.el));if($('time').textContent!==c)$('time').textContent=c;
@@ -465,7 +506,7 @@ function pause(on){
 function finish(done){
   if(!run)return;
   const hold=!!run.parts,s=hold?run.held:Math.min(run.el,run.total);store.set(TKEY(),{d:day(),s:secsToday()+s});
-  cancelAnimationFrame(raf);run=null;hidePhotos();awake(false);if(done)chime(4);
+  cancelAnimationFrame(raf);run=null;hidePhotos();document.body.classList.remove('solid');fig?.then(f=>{if(!run)f?.s.stop()});awake(false);if(done)chime(4);
   $('live').hidden=true;$('home').hidden=false;$('mode').hidden=false;$('top').className='';
   intro();
   if(done){$('word').textContent='Well done';$('count').textContent=hold?'You held for '+clock(Math.round(s))+' in total':'You finished '+clock(Math.round(s))+' of breathing'}
@@ -476,15 +517,16 @@ const rows=()=>mode==='stack'?[['Hold','h',5,300],['Rest after','r',0,180]].map(
 function steps(){
   const st=mode==='stack',held=st&&stack.steps[si].h;
   $('ch').textContent=st?'Hold '+(si+1)+' of '+stack.steps.length:mode==='hold'?'Hold, rest, sets':'Your normal pace';
-  $('quick').hidden=$('order').hidden=!st;
+  $('quick').hidden=$('order').hidden=$('which').hidden=!st;
   if(st){
+    const n=stack.steps[si].ex||'';$('ex').innerHTML='<option value="">Any exercise</option>'+EXERCISES.map(x=>`<option>${x.name}</option>`).join('');$('ex').value=n;$('exlike').innerHTML=n?thumbs(n):'';
     $('earlier').disabled=si===0;$('later').disabled=si===stack.steps.length-1;$('remove').disabled=stack.steps.length===1;
   }
   $('quick').innerHTML=QUICK.map(q=>`<button data-q="${q}" aria-pressed="${q===held}">${dur(q).replace(' ','<small>')}</small></button>`).join('');
   $('steps').innerHTML=rows().map((x,k)=>`<div class="step"><span>${x.l}</span><button data-k="${k}" data-d="-1" aria-label="${x.l}: less">−</button><output>${x.u?dur(x.a[x.k]):x.a[x.k]}</output><button data-k="${k}" data-d="1" aria-label="${x.l}: more">+</button></div>`).join('');
 }
 $('pace').onclick=e=>{const b=e.target.closest('button');if(!b)return;pace=b.dataset.p;store.set('pace',pace);intro();home()};
-$('scenes').onclick=e=>{const b=e.target.closest('button');if(!b?.dataset.c||b.dataset.c===scene)return;scene=b.dataset.c;store.set('scene',scene);ready=null;failed=false;intro();home()};
+$('scenes').onclick=e=>{const b=e.target.closest('button');if(!b?.dataset.c)return;const c=b.dataset.c;if(has3d()){three=c==='3d';store.set('three',three)}if(c!=='3d'){scene=c;store.set('scene',scene)}ready=null;failed=false;intro();home()};
 $('setup').onclick=()=>{
   $('ukey').value=live.key;$('unature').value=live.nature;$('upeople').value=live.people;$('uyoga').value=live.yoga;$('uplaces').value=live.places.join(', ');
   $('umsg').textContent='';$('photoset').showModal();$('photoset').scrollTop=0;
@@ -508,7 +550,7 @@ $('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dat
 $('pats').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(mode==='stack'){
-    if(b.dataset.add){stack.steps.push({...stack.steps.at(-1)});si=stack.steps.length-1;saveStack()}else si=+b.dataset.i;
+    if(b.dataset.add){stack.steps.push({h:stack.steps.at(-1).h,r:stack.steps.at(-1).r});si=stack.steps.length-1;saveStack()}else si=+b.dataset.i;
     const x=$('pats').scrollLeft;intro();home();$('pats').scrollLeft=b.dataset.add?1e5:x;steps();$('custom').showModal();return;
   }
   if(mode==='hold'){hold.h=+b.dataset.h;store.set('hold',hold)}else{pat=+b.dataset.i;store.set('pattern',PATS[pat][0])}
@@ -517,14 +559,65 @@ $('pats').onclick=e=>{
 };
 $('mins').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r){const d=b.dataset.r;stack.rounds=Math.min(5,Math.max(1,stack.rounds+ +d));saveStack();const x=$('pats').scrollLeft;intro();home();$('pats').scrollLeft=x;$('mins').querySelector(`[data-r="${d}"]`).focus();return}
   if(b.dataset.set){steps();$('custom').showModal();return}min=+b.dataset.m;store.set('min',min);home()};
-$('quick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset.q;stack.steps[si].h=+q;saveStack();steps();$('quick').querySelector(`[data-q="${q}"]`).focus()};
+$('quick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset.q;stack.steps[si].h=+q;delete stack.steps[si].base;saveStack();steps();$('quick').querySelector(`[data-q="${q}"]`).focus()};
 $('steps').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   const {k,d}=b.dataset,x=rows()[k];
-  x.a[x.k]=Math.min(x.hi,Math.max(x.lo,x.a[x.k]+d*x.by));
+  x.a[x.k]=Math.min(x.hi,Math.max(x.lo,x.a[x.k]+d*x.by));if(x.k==='h')delete x.a.base;
   if(mode==='stack')saveStack();else if(mode==='hold')store.set('hold',hold);else store.set('custom',yours[1]);
   steps();$('steps').querySelector(`[data-k="${k}"][data-d="${d}"]`).focus();
 };
+// --- likes, new stacks, harder and easier, saved stacks
+const thumbs=n=>`<span class="thumbs" data-n="${n}"><button data-t="1" aria-label="Like ${n}" aria-pressed="${taste[n]===1}">👍</button><button data-t="-1" aria-label="Dislike ${n}" aria-pressed="${taste[n]===-1}">👎</button></span>`;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.thumbs button');if(!b)return;
+  const n=b.parentNode.dataset.n,t=+b.dataset.t;
+  if(taste[n]===t)delete taste[n];else taste[n]=t;
+  store.set('taste',taste);
+  document.querySelectorAll('.thumbs').forEach(x=>{if(x.dataset.n===n)for(const y of x.children)y.setAttribute('aria-pressed',taste[n]===+y.dataset.t)});
+});
+function level(d){
+  const to=Math.max(1,Math.min(LEVELS,plan.level+d));if(to===plan.level)return;
+  stack.steps=relevel(stack.steps,plan.level,to);plan.level=to;store.set('plan',plan);saveStack();back2();
+}
+$('easier').onclick=()=>level(-1);$('harder').onclick=()=>level(1);
+function planner(){
+  for(const g of document.querySelectorAll('.pick'))for(const b of g.children){const k=g.dataset.pick,v=b.dataset.v;b.setAttribute('aria-pressed',k==='gear'?!!plan.gear[v]:String(plan[k])===v)}
+  $('lvl').textContent='Level '+plan.level+' of '+LEVELS;
+}
+$('make').onclick=()=>{$('tastes').innerHTML=EXERCISES.map(x=>`<div class="taste"><span>${x.name}</span>${thumbs(x.name)}</div>`).join('');$('mmsg').textContent='';planner();$('planner').showModal();$('planner').scrollTop=0};
+$('planner').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const k=b.parentNode.dataset.pick,v=b.dataset.v;
+  if(k==='gear')plan.gear={...plan.gear,[v]:!plan.gear[v]};else if(k)plan[k]=k==='mins'?+v:v;else if(b.dataset.l)level(+b.dataset.l);else return;
+  store.set('plan',plan);planner();
+};
+$('mix').onclick=()=>{
+  const s=makeStack(plan,taste,stack.steps.map(x=>x.ex));
+  if(!s){$('mmsg').textContent='Nothing left to pick from. Like something again, or change the focus.';return}
+  stack.rounds=s.rounds;stack.steps=s.steps;saveStack();$('planner').close();$('pats').scrollLeft=0;ready=null;intro();home();
+};
+$('mclose').onclick=()=>$('planner').close();
+const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function shelf(){
+  $('stacks').innerHTML=kept.map((k,i)=>`<div class="saved"><button data-i="${i}">${esc(k.name)}<small>Level ${k.level}, ${k.steps.length} holds × ${k.rounds}, ${clock(sum(parts({type:'stack',...k}).map(x=>x.d)))}</small></button><button data-x="${i}">Delete</button></div>`).join('')||'<p>None yet. Save the one you have now.</p>';
+}
+$('saved').onclick=()=>{
+  shelf();let n=1;while(kept.some(k=>k.name==='Stack '+n))n++;$('sname').value=stack.name&&kept.some(k=>k.name===stack.name)?stack.name:'Stack '+n;$('shelf').showModal();$('shelf').scrollTop=0;
+};
+$('stacks').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.x){if(b.textContent==='Delete'){b.textContent='Sure?';return}kept.splice(+b.dataset.x,1);store.set('stacks',kept);shelf();return}
+  const k=kept[+b.dataset.i];Object.assign(stack,{name:k.name,rounds:k.rounds,steps:k.steps.map(x=>({...x}))});plan.level=k.level;store.set('plan',plan);saveStack();
+  $('shelf').close();$('pats').scrollLeft=0;intro();home();
+};
+$('ssave').onclick=()=>{
+  const name=$('sname').value.trim()||'Stack',one={name,level:plan.level,rounds:stack.rounds,steps:stack.steps.map(x=>({...x}))},i=kept.findIndex(k=>k.name===name);
+  if(i<0)kept.push(one);else kept[i]=one; // the same name replaces the old one
+  stack.name=name;saveStack();store.set('stacks',kept);shelf();
+};
+$('sclose').onclick=()=>$('shelf').close();
+$('ex').onchange=()=>{const x=stack.steps[si],e=byName($('ex').value);delete x.side;delete x.base;if(e){x.ex=e.name;x.h=tidy(e.base*power(plan.level))}else delete x.ex;saveStack();steps()};
 const back2=()=>{const x=$('pats').scrollLeft;intro();home();$('pats').scrollLeft=x};
 const move=d=>{const a=stack.steps;[a[si],a[si+d]]=[a[si+d],a[si]];si+=d;saveStack();steps()};
 $('earlier').onclick=()=>move(-1);
@@ -545,7 +638,25 @@ $('pause').onclick=()=>pause(!run.paused);
 $('skip').onclick=()=>{if(!run?.parts)return;run.el=now().next;run.last=performance.now();if(run.el>=run.total)finish(true);else if(run.paused)pause(false);else{cancelAnimationFrame(raf);tick()}};
 $('end').onclick=()=>finish(false);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);else if(!run)home()});
-$('glist').innerHTML=GUIDE.map(([n,t])=>`<dt>${n}</dt><dd>${t}</dd>`).join('');
+// the Guide's exercises: tap one to see it in 3D
+$('glist').innerHTML=EXERCISES.map((x,i)=>`<button data-i="${i}">${x.name}</button>`).join('');
+let show=null,seen=false,ex=0;
+async function exercise(i){
+  ex=i;const {name:n,how:t}=EXERCISES[i];$('howlike').innerHTML=thumbs(n);
+  $('how').innerHTML=`<b>${n}</b> ${t}`;
+  document.querySelectorAll('#glist button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  if(!seen)return;
+  try{
+    show??=import('./figure.js').then(m=>({demo:m.demo,s:m.stage($('show3d'),{max:3,top:.05,bottom:.05})}));
+    const {demo,s}=await show;if(ex!==i)return;
+    const d=s&&demo(n);$('show3d').hidden=!d;$('show3d').setAttribute('aria-label',n+' shown by a 3D figure');
+    if(d&&seen)s.play(...d);else s?.stop();
+  }catch{show=null;$('show3d').hidden=true} // no connection or no 3D: the words are enough
+}
+$('glist').onclick=e=>{const b=e.target.closest('button');if(b){exercise(+b.dataset.i);$('gh').scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}};
+// draw only while it can be seen
+new IntersectionObserver(([e])=>{if(seen===e.isIntersecting)return;seen=e.isIntersecting;if(seen)exercise(ex);else show?.then(f=>f.s?.stop())},{root:$('tips')}).observe($('how'));
+exercise(0);
 intro();home();
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>run?{o:run.o,el:run.el,held:run.held}:{});

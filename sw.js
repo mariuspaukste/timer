@@ -1,6 +1,6 @@
 // Keeps the app working offline: network first, saved copy when there is no connection.
-const CACHE = 'breathe-v2';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'breathe-v3';
+const FILES = ['./', 'index.html', 'figure.js', 'plan.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
