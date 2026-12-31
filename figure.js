@@ -295,6 +295,9 @@ export const HOLDS3D={
     {hips:[-.05,.1,0],spine:[0,2,2],turn:flatOut,...arms(.9,.045,.17,[1,0,0],[0,0,1]),...legs(-.925,.07,[-1,-.1,0],[0,-1,0])},
     {hips:[-.05,.1,0],spine:[8,22,16],turn:flatOut,...arms(.86,.37,.18,[1,.3,0],[0,0,1]),...legs(-.9,.24,[-1,.15,0],[0,-1,0])}]},
   'High plank':{turn:.4,poses:[yoga('Downward dog'),yoga('Plank')]},
+  'Push-up hold':{turn:.4,poses:[
+    {...yoga('Plank'),...arms(.08,.045,.19,[1,-.12,0],[-1,0,.4])},
+    {hips:[-.163,.223,0],spine:[3.5,3.5,0],turn:flatOut,...arms(.08,.045,.19,[1,-.12,0],[-1,.7,.35]),...legs(-1.037,.17,[.35,-1,0],[0,-1,0])}]},
   'Downward dog':{turn:.4,poses:[yoga('Plank'),yoga('Downward dog')]},
   'Warrior two':{turn:.2,both:p=>flip(p,-.41),poses:[
     {hips:[-.41,.775,0],spine:[90,90,90],turn:[85,88,40],handL:[[-.19,.72,0],[.1,-1,0],[1,0,-.4]],handR:[[-.63,.72,0],[-.1,-1,0],[-1,0,-.4]],footL:[[.2,.08,0],[1,-.3,0],[1,.2,0]],footR:[[-1.018,.08,0],[.25,-.3,1],[0,.3,1]]},

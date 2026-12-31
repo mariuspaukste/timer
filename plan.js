@@ -16,6 +16,7 @@ const EXERCISES=[
   {name:'Hollow hold',how:'On your back, lower back pressed down, arms and legs raised.',area:'core',base:25,hard:3},
   {name:'Boat',how:'Balance on your seat, chest lifted, legs raised. Bend the knees to make it easier.',area:'core',base:25,hard:2},
   {name:'High plank',how:'Hands under shoulders, arms straight, body in one line.',area:'upper',base:35,hard:2},
+  {name:'Push-up hold',how:'Halfway down a push-up: elbows bent close to your ribs, body in one line. Put your knees down to make it easier.',area:'upper',base:20,hard:3},
   {name:'Downward dog',how:'Hips up and back, press the floor away, knees soft if you need.',area:'upper',base:40,hard:1},
   {name:'Superman',how:'Face down, lift arms, chest and legs a little. Look at the floor.',area:'upper',base:25,hard:1},
   {name:'Dead hang',how:'Firm grip on a bar, shoulders active, legs relaxed.',area:'upper',base:30,hard:2,gear:'bar'},
