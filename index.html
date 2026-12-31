@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Breathing timer</title>
-<meta name="claude:search" content="A breathing timer for a phone. Pick a pattern such as box breathing, 4-7-8, sighing, humming, alternate nostrils, 7-11, ocean breath or your own counts, see which one suits which situation, choose a slow, normal or fast pace and how many minutes, and follow a sun that rises over the sea as you breathe in and sets as you breathe out. Box breathing can show a new photo with each breath instead, of nature or of women in everyday life across Asia. Plum and rose sunset look, soft chimes, pause and a daily total. A second mode times isometric holds such as planks and wall sits, with sets and rest, and a third stacks different holds of different lengths into one routine. A short guide says when to use each breathing pattern and lists isometric exercises. Also called a breathwork, paced breathing, plank timer or interval timer app.">
+<meta name="claude:search" content="A breathing timer for a phone. Pick a pattern such as box breathing, 4-7-8, sighing, humming, alternate nostrils, 7-11, ocean breath or your own counts, see which one suits which situation, choose a slow, normal or fast pace and how many minutes, and follow a sun that rises over the sea as you breathe in and sets as you breathe out. Box breathing can show a new photo with each breath instead, of nature or portraits of women from across Asia. Plum and rose sunset look, soft chimes, pause and a daily total. A second mode times isometric holds such as planks and wall sits, with sets and rest, and a third stacks different holds of different lengths into one routine. A short guide says when to use each breathing pattern and lists isometric exercises. Also called a breathwork, paced breathing, plank timer or interval timer app.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#43203f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -40,6 +40,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #photos img.on{opacity:1}
 #photos::after{content:"";position:absolute;inset:0;background:linear-gradient(#1a0c1ecc,#1a0c1e59 24%,#1a0c1e00 38%,#1a0c1e00 52%,#1a0c1eb3 74%,#1a0c1ee6)}
 #ring{position:absolute;z-index:1;left:50%;top:44%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;border:4px solid #fff;background:#ffffff2e;transform:scale(calc(.4 + var(--b)*.6))}
+.faces #ring{background:none;border-width:3px}
 .still #photos img{transform:none}.still #ring{transform:none;opacity:calc(.35 + var(--b)*.65)}
 </style>
 <div id="scene" aria-hidden="true">
@@ -164,7 +165,7 @@ const PATS=[
   ['Lift',[6,0,4,0],'A gentle lift when you feel flat','The longer breath in is the wakeful half. Sit up tall, and keep it easy rather than forceful.'],
   yours,
 ];
-// Photos for Box breathing: Wikimedia Commons file, and which part to keep when cropped (0 left, 100 right).
+// Photos for Box breathing. Nature: Wikimedia Commons file, and which part to keep when cropped (0 left, 100 right).
 const PHOTOS={nature:[
   ['Beech and ferns in Gullmarsskogen.jpg',50],['Birks of Aberfeldy (55085667062).jpg',62],['Bruderwald Nebel 286411.jpg',50],
   ['Bruderwald-Herbst-026375.jpg',50],['Cliff Lake, Lassen Volcanic National Park-8179.jpg',35],['Dülmen, Börnste, Waldweg -- 2015 -- 4649.jpg',50],
@@ -175,17 +176,12 @@ const PHOTOS={nature:[
   ['Kuang Si Falls and a turquoise water pool in Luang Prabang province Laos.jpg',45],['Himalayas, Nepal.jpg',25],['Guaratiba morning.jpg',72],
   ['Komargorod pond 2013 G3.jpg',50],['Amanhecer no Hercules --.jpg',60],
 ],people:[
-  // women in South, East and Southeast Asia: everyday life, craft and traditional dress. Adults only.
-  ['A Koch woman.jpg',50],['Nepali woman, Ghyaru (crop).jpg',43],['Old Woman of Bhaktapur - Kathmandu.jpg',69],
-  ['Drying the cotton silk fabric.jpg',86],['Traditional Textile Drying Process.jpg',46],['Evening pray (edited).jpg',14],
-  ['Woman harvesting wheat, Raisen district, Madhya Pradesh, India ggia version.jpg',18],
-  ['Four ladies wearing a yukata in front of the North Gate of Kiyomizu-dera temple Kyoto Japan.jpg',50],
-  ['Portrait photograph of a walking woman wearing a red yukata with an oil-paper umbrella, in Gion, Kyoto, Japan.jpg',50],
-  ['Jiuzhaigou Sichuan China Woman-in-traditional-costume-01.jpg',100],['Jiuzhaigou Sichuan China Woman-in-traditional-costume-02.jpg',50],
-  ['2008 Yongsan Fall Festival-01.jpg',60],['An elderly Tibetan women holding a prayer wheel on Lhasa, Barkhor.jpg',36],
-  ['Woman with a conical straw hat planting rice in a paddy field at golden hour in Laos.jpg',45],['Water reflection of a smiling woman planting rice.jpg',50],
-  ['Woman under yoke carrying wicker baskets (2).jpg',53],['The Umbrella Workshop.jpg',50],['Laughing woman.jpg',50],
-  ['20160801 lady with thanaka portrait 6391.jpg',50],['Karen woman in traditional clothes sitting and sewing.jpg',46],['FlowerHmong Vietnam (pixinn.net).jpg',72],
+  // posed portraits of women, South, East and Southeast Asian. Adults only. Unsplash address, page, part to keep.
+  ['1534751516642-a1af1ef26a56','U4JDjYmjn1g',50],['1747264465820-87d6c1a0692c','VRa27T5quqs',50],['1646979200020-941e1deb2670','KFE22Lb6xHE',60],
+  ['1646979201169-e83d743bfa8d','CWtDdYAIKTI',50],['1716504628105-bd76d91e85f2','UwgRBZQjs3U',90],['1716504627981-22728cb2d2e2','hNwKkiapoNI',60],
+  ['1618559850638-2aed8a8e8cdc','0BScoftQ6to',50],['1600481176431-47ad2ab2745d','OuxJHYeUYpk',55],['1624091844772-554661d10173','5yo65pSHp50',45],
+  ['1589553009868-c7b2bb474531','9N3cvZVm6HM',50],['1615561077352-c6440eadf222','KY1QqbRKhuw',25],['1726067438503-9c9c5d3ebe22','RaO4XpNrYA4',85],
+  ['1676696976065-1b9af36fcb18','_1bV8Iwq12o',65],['1728226773012-19303e779077','Sb23oFF75mw',90],
 ]};
 const MINS=[1,3,5,10,15];
 const counts=p=>p.slice(0,4).filter(Boolean).join(' · ');
@@ -318,7 +314,9 @@ let scene=store.get('scene',store.get('photos',true)?'nature':'sun');
 if(!PHOTOS[scene])scene='sun';
 let info=null,failed=false,queue=[],ready=null,shown=-1;
 const boxed=()=>scene!=='sun'&&(run?run.o.name==='Box':mode==='breath'&&PATS[pat][0]==='Box');
-async function photoInfo(list){ // one request for every address and credit
+async function photoInfo(list){
+  if(list===PHOTOS.people)return list.map(([u,id,x])=>({src:'https://images.unsplash.com/photo-'+u+'?auto=format&fit=max&w=1080&q=75',page:'https://unsplash.com/photos/'+id,x,by:'Unsplash',lic:''}));
+  // Wikimedia: one request for every address and credit
   const q=new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',prop:'imageinfo',iiprop:'url|extmetadata',iiextmetadatafilter:'Artist|LicenseShortName',iiurlwidth:'1280',titles:list.map(x=>'File:'+x[0]).join('|')});
   const j=await (await fetch('https://commons.wikimedia.org/w/api.php?'+q)).json();
   const plain=h=>new DOMParser().parseFromString(h||'','text/html').body.textContent.trim().replace(/\s+/g,' ');
@@ -351,11 +349,11 @@ function nextPhoto(cycle){
   shown=cycle;ready=null;
   const [a,b]=$('photos').querySelectorAll('img'),on=a.classList.contains('on')?b:a,off=on===a?b:a;
   on.src=x.src;on.style.objectPosition=x.x+'% 50%';on.classList.add('on');off.classList.remove('on');
-  document.body.classList.add('pics');
+  document.body.classList.add('pics');document.body.classList.toggle('faces',scene==='people');
   $('credit').textContent='Photo: '+x.by+(x.lic?', '+x.lic:'');$('credit').href=x.page;
   fetchNext();
 }
-function hidePhotos(){shown=-1;document.body.classList.remove('pics');$('credit').textContent='';$('credit').removeAttribute('href')}
+function hidePhotos(){shown=-1;document.body.classList.remove('pics','faces');$('credit').textContent='';$('credit').removeAttribute('href')}
 function scenes(){
   const box=mode==='breath'&&PATS[pat][0]==='Box';
   $('scenes').hidden=!!run||!box;
